@@ -12,6 +12,8 @@ SHA-256 and expected contents in `manifest.json`.
   extracted from the verified run archives.
 - `official_test/`: the complete compact V6 result ledger, including 1,800
   image-level rows, summaries, environment records and internal checksums.
+- `external_validation/`: the complete compact V7 HRF/CHASE_DB1 ledger,
+  including 657 image-level rows, observer analysis and environment records.
 - `manifest.json`: machine-readable notebook, dataset, run, checkpoint and
   external-artifact identities.
 - `artifact-checksums.sha256`: conventional checksums for the external ZIPs.
@@ -24,9 +26,9 @@ of completed V1–V5 notebooks live under `notebooks/executed/`. The determinist
 three-seed aggregation inputs, outputs and script are under `aggregation/` and
 `aggregate.py`. The root V6 notebook is the frozen source template. Its executed
 counterpart and the completed official-test records are now archived here.
-The root V7 notebook is the frozen external-validation template; it remains a
-planned notebook until its executed copy and result archive are downloaded and
-verified.
+The root V7 notebook is the repaired frozen source template. Its executed
+counterpart, recovery cell and completed external-validation records are now
+archived here.
 
 ## Verify
 

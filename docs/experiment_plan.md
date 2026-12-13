@@ -1,10 +1,10 @@
 # Experiment notebook / decisions log
 
-Status updated 2026-12-14: **the three predeclared seeds and complete
-validation-only matrices are verified and aggregated. The degradation-trained
-Lite U-Net configuration and final analysis policy were frozen before the
-official FIVES test. The commit-pinned V6 one-time evaluation is complete and
-the next experimental stage is HRF and CHASE_DB1 external validation.**
+Status updated 2026-12-14: **the three predeclared seeds, complete validation
+matrices, one-time official FIVES test and frozen HRF/CHASE_DB1 external
+validation are complete and independently verified. The degradation-trained
+Lite U-Net decision remains frozen; external results quantify transfer rather
+than reselecting the model.**
 
 ## Data audit gate
 
@@ -34,7 +34,7 @@ the next experimental stage is HRF and CHASE_DB1 external validation.**
 - [x] Implement strict dataset-specific external importers and freeze the observer/FOV policy.
 - [x] Freeze all nine checkpoint identities, native-resolution inference settings and
   participant-grouped CHASE_DB1 uncertainty before external evaluation.
-- [ ] Evaluate at native resolution without external-set fine-tuning.
+- [x] Evaluate at native resolution without external-set fine-tuning.
 - [x] Implement and predeclare v3 thin-vessel, topology, severity and efficiency measures.
 - [x] Execute and independently verify the full three-model v3 validation matrix.
 - [x] Add image-level bootstrap confidence intervals.

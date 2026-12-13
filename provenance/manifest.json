@@ -13,6 +13,14 @@
     "official_test_count": 200,
     "official_test_evaluated": true
   },
+  "external_validation": {
+    "evaluated": true,
+    "datasets": ["hrf", "chase_db1"],
+    "checkpoint_count": 9,
+    "per_image_record_count": 657,
+    "fine_tuned": false,
+    "selected_configuration_remains": "lite_robust"
+  },
   "executed_notebooks": [
     {
       "path": "provenance/notebooks/executed/retinavessel-ai-v1.ipynb",
@@ -76,18 +84,24 @@
       "extra_diagnostic_cells": 1,
       "official_test_evaluated": true,
       "completed_record_count": 1800
-    }
-  ],
-  "planned_notebooks": [
+    },
     {
-      "path": "retinavessel-ai-v7-external-validation.ipynb",
+      "path": "provenance/notebooks/executed/retinavessel-v7-external-validation.ipynb",
       "role": "frozen nine-checkpoint HRF and CHASE_DB1 external validation",
-      "sha256": "8e1ff5b6d017e37f70d2c1e8bfabc4a656d0619dbc0185a1edca8bbbbe3a679b",
-      "pinned_code_commit": "6694e0902b76a2c73d0bc55c39e5168e65b64e68",
-      "code_cells": 8,
-      "external_validation_evaluated": false
+      "repository_sha256": "3f5dde941e6e59991b49484ebd5b1d7ef8016573da913e56d91eb0353e47aa93",
+      "original_sha256": "3f5dde941e6e59991b49484ebd5b1d7ef8016573da913e56d91eb0353e47aa93",
+      "planned_source_sha256": "ccec0571f7aad40f51950c3740d302d560011ab1a448274238a7343766d50d7b",
+      "initial_code_commit": "c2f207ede52fae38c4cc2c416d8ffd8817c8b750",
+      "evaluation_code_commit": "6694e0902b76a2c73d0bc55c39e5168e65b64e68",
+      "code_cells": 9,
+      "executed_code_cells": 9,
+      "error_outputs": 0,
+      "recovery_cells": 1,
+      "external_validation_evaluated": true,
+      "completed_record_count": 657
     }
   ],
+  "planned_notebooks": [],
   "external_artifacts": [
     {
       "run_id": "seed42-training-v2",
@@ -151,6 +165,26 @@
       "per_image_row_count": 1800,
       "official_test_evaluated": true,
       "status": "complete"
+    },
+    {
+      "run_id": "external-validation-v7",
+      "filename": "retinavessel_v7_external_validation.zip",
+      "bytes": 116321,
+      "sha256": "650622bc8fd89c5a2e3b76c52a0174f5cbf3fcf04da13cbda705f23fe0d4b495",
+      "zip_integrity_verified": true,
+      "initial_code_commit": "c2f207ede52fae38c4cc2c416d8ffd8817c8b750",
+      "evaluation_code_commit": "6694e0902b76a2c73d0bc55c39e5168e65b64e68",
+      "resumed_after_summary_writer_fix": true,
+      "plan_sha256": "2fecf4ee0dccf215de9403e028b2d2cc628ab7e18441de04278c1930ce5311ed",
+      "checkpoint_plan_sha256": "41c4531bf15d98fc6f5efe9f6b6adda5004594e3646c55d26904a8af7a9dbc46",
+      "checkpoint_count": 9,
+      "hrf_image_count": 45,
+      "chase_db1_image_count": 28,
+      "per_image_row_count": 657,
+      "official_test_evaluated": false,
+      "external_validation_evaluated": true,
+      "fine_tuned": false,
+      "status": "complete"
     }
   ],
   "checkpoints": [
@@ -191,6 +225,17 @@
     {"path": "provenance/official_test/official_test_per_image.csv", "sha256": "09340d160f929b569510f1019296256dedbbede9951f0f869c48aadd9e1bf13e"},
     {"path": "provenance/official_test/official_test_report.json", "sha256": "4d9a02aac17d3fe91eb3b33c387ca1b3458c34002582a199c1eca9b69731f780"},
     {"path": "provenance/official_test/official_test_state.json", "sha256": "0580ef25920062501b5d8008c9edacf371d3d89ccc6c9e04827ce0f1055d3a45"},
-    {"path": "provenance/official_test/preflight.json", "sha256": "e421f7d46b5cbb27e58de9c82c9bc5a4d13639274996549a445a84f27e54da46"}
+    {"path": "provenance/official_test/preflight.json", "sha256": "e421f7d46b5cbb27e58de9c82c9bc5a4d13639274996549a445a84f27e54da46"},
+    {"path": "provenance/external_validation/chase_interobserver_per_image.csv", "sha256": "f6addff47ae717f36a82d2c2d852eb74153e4d8bb54ff8742f15f5177591c268"},
+    {"path": "provenance/external_validation/download_manifest.json", "sha256": "76fffefbd627b15eb3e555eb7873291d50cd05449f540d0b8ffe82eafcfd44a3"},
+    {"path": "provenance/external_validation/environment/nvidia-smi.csv", "sha256": "03314d3a33e17fdb758d521c5acefc42e601128910466e8b993b2456ab70511e"},
+    {"path": "provenance/external_validation/environment/pip-freeze.txt", "sha256": "4c508807f7b7590013f287af9be6d7e080a03998d3c93b6023fc8055b0b317e1"},
+    {"path": "provenance/external_validation/external_checkpoint_summary.csv", "sha256": "2a0203c34329b2b2a5cd9e1865bebed9982fca8d7e6a045d0b1532e8985f44fc"},
+    {"path": "provenance/external_validation/external_configuration_summary.csv", "sha256": "b80305c60a0785ef2ccfa8f8023519ad0723b727b98b68008a0324ef878663dc"},
+    {"path": "provenance/external_validation/external_group_summary.csv", "sha256": "a69182abcd6cc56cff7a5930e521fd6467eb34fd2bd44833e74c2f62144c7419"},
+    {"path": "provenance/external_validation/external_per_image.csv", "sha256": "2cedf79ba99187854f44b4c37696906eca421f8d87436f140a5842c4ffd0b523"},
+    {"path": "provenance/external_validation/external_report.json", "sha256": "2efdbefe57b415f4b2fbe8567e8d191efa92b5bdbdcbab7085375a3c41471306"},
+    {"path": "provenance/external_validation/external_state.json", "sha256": "6905e6a6224450d50e23ff34c47337b8e11de74a92eafe187cdcb759f2d736ec"},
+    {"path": "provenance/external_validation/preflight.json", "sha256": "2c48c7cf3ed6d2bea7449e59f2dfb22a71f13294cbc14000cfee575c8183b160"}
   ]
 }

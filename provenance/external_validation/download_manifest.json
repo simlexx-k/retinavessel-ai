@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "external_validation_evaluated": true,
+  "code_commit": "6694e0902b76a2c73d0bc55c39e5168e65b64e68",
+  "external_plan_sha256": "2fecf4ee0dccf215de9403e028b2d2cc628ab7e18441de04278c1930ce5311ed",
+  "checkpoint_plan_sha256": "41c4531bf15d98fc6f5efe9f6b6adda5004594e3646c55d26904a8af7a9dbc46",
+  "files": [
+    {
+      "path": "chase_interobserver_per_image.csv",
+      "bytes": 6166,
+      "sha256": "f6addff47ae717f36a82d2c2d852eb74153e4d8bb54ff8742f15f5177591c268"
+    },
+    {
+      "path": "environment/nvidia-smi.csv",
+      "bytes": 105,
+      "sha256": "03314d3a33e17fdb758d521c5acefc42e601128910466e8b993b2456ab70511e"
+    },
+    {
+      "path": "environment/pip-freeze.txt",
+      "bytes": 18090,
+      "sha256": "4c508807f7b7590013f287af9be6d7e080a03998d3c93b6023fc8055b0b317e1"
+    },
+    {
+      "path": "external_checkpoint_summary.csv",
+      "bytes": 15535,
+      "sha256": "2a0203c34329b2b2a5cd9e1865bebed9982fca8d7e6a045d0b1532e8985f44fc"
+    },
+    {
+      "path": "external_configuration_summary.csv",
+      "bytes": 5876,
+      "sha256": "b80305c60a0785ef2ccfa8f8023519ad0723b727b98b68008a0324ef878663dc"
+    },
+    {
+      "path": "external_group_summary.csv",
+      "bytes": 2448,
+      "sha256": "a69182abcd6cc56cff7a5930e521fd6467eb34fd2bd44833e74c2f62144c7419"
+    },
+    {
+      "path": "external_per_image.csv",
+      "bytes": 284524,
+      "sha256": "2cedf79ba99187854f44b4c37696906eca421f8d87436f140a5842c4ffd0b523"
+    },
+    {
+      "path": "external_report.json",
+      "bytes": 15761,
+      "sha256": "2efdbefe57b415f4b2fbe8567e8d191efa92b5bdbdcbab7085375a3c41471306"
+    },
+    {
+      "path": "external_state.json",
+      "bytes": 776,
+      "sha256": "6905e6a6224450d50e23ff34c47337b8e11de74a92eafe187cdcb759f2d736ec"
+    },
+    {
+      "path": "preflight.json",
+      "bytes": 2016,
+      "sha256": "2c48c7cf3ed6d2bea7449e59f2dfb22a71f13294cbc14000cfee575c8183b160"
+    }
+  ]
+}

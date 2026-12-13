@@ -49,15 +49,75 @@ def test_predeclared_official_test_is_recorded_as_completed_once():
     assert v6["extra_diagnostic_cells"] == 1
 
 
-def test_external_validation_v7_is_frozen_but_not_yet_executed():
+def test_external_validation_v7_is_completed_and_archived():
     manifest = json.loads((PROVENANCE / "manifest.json").read_text())
 
-    assert len(manifest["planned_notebooks"]) == 1
-    v7 = manifest["planned_notebooks"][0]
-    assert v7["path"] == "retinavessel-ai-v7-external-validation.ipynb"
-    assert v7["pinned_code_commit"] == "6694e0902b76a2c73d0bc55c39e5168e65b64e68"
-    assert v7["external_validation_evaluated"] is False
-    assert len(manifest["executed_notebooks"]) == 6
+    assert manifest["planned_notebooks"] == []
+    assert manifest["external_validation"]["evaluated"] is True
+    assert manifest["external_validation"]["per_image_record_count"] == 657
+    v7 = next(
+        notebook
+        for notebook in manifest["executed_notebooks"]
+        if notebook["path"].endswith("retinavessel-v7-external-validation.ipynb")
+    )
+    assert v7["path"] == (
+        "provenance/notebooks/executed/retinavessel-v7-external-validation.ipynb"
+    )
+    assert v7["evaluation_code_commit"] == "6694e0902b76a2c73d0bc55c39e5168e65b64e68"
+    assert v7["external_validation_evaluated"] is True
+    assert v7["completed_record_count"] == 657
+    assert v7["error_outputs"] == 0
+    assert len(manifest["executed_notebooks"]) == 7
+
+
+def test_external_validation_results_match_frozen_v7_record():
+    external = PROVENANCE / "external_validation"
+    state = json.loads((external / "external_state.json").read_text())
+    report = json.loads((external / "external_report.json").read_text())
+    preflight = json.loads((external / "preflight.json").read_text())
+
+    assert state["status"] == "complete"
+    assert state["external_validation_evaluated"] is True
+    assert state["completed_record_count"] == 657
+    assert len(state["completed_units"]) == 18
+    assert report["external_validation_evaluated"] is True
+    assert report["fine_tuned"] is False
+    assert report["image_counts"] == {"hrf": 45, "chase_db1": 28}
+    assert report["selected_configuration_remains"] == "lite_robust"
+    assert preflight["code_commit"] == "6694e0902b76a2c73d0bc55c39e5168e65b64e68"
+    assert preflight["resumed_after_summary_writer_fix"] is True
+
+    per_image = list(csv.DictReader((external / "external_per_image.csv").open()))
+    assert len(per_image) == 657
+    for dataset, image_count in (("hrf", 45), ("chase_db1", 28)):
+        dataset_rows = [row for row in per_image if row["dataset"] == dataset]
+        assert len(dataset_rows) == 9 * image_count
+        assert len({row["model_id"] for row in dataset_rows}) == 9
+        assert all(
+            len({row["image_id"] for row in dataset_rows if row["model_id"] == model_id})
+            == image_count
+            for model_id in {row["model_id"] for row in dataset_rows}
+        )
+    chase_rows = [row for row in per_image if row["dataset"] == "chase_db1"]
+    assert len({row["subject_id"] for row in chase_rows}) == 14
+
+    rows = list(csv.DictReader(
+        (external / "external_configuration_summary.csv").open()
+    ))
+    assert len(rows) == 6
+    lookup = {(row["dataset"], row["configuration"]): row for row in rows}
+    assert float(lookup[("hrf", "lite_robust")]["mean_dice_across_seeds"]) == pytest.approx(
+        0.7497830403361826
+    )
+    assert float(lookup[("chase_db1", "unet")]["mean_dice_across_seeds"]) == pytest.approx(
+        0.723284432313844
+    )
+    assert float(
+        lookup[("chase_db1", "lite_robust")]["mean_cldice_across_seeds"]
+    ) == pytest.approx(0.7553324834887745)
+    assert report["chase_interobserver_summary"]["dice"][0] == pytest.approx(
+        0.7768872280858282
+    )
 
 
 def test_frozen_multiseed_decision_matches_aggregation():

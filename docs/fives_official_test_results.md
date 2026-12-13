@@ -48,7 +48,8 @@ public participant identifiers are unavailable.
 - Official-test results cannot revise the frozen model or inference policy.
 - The experiment evaluates research vessel segmentation, not diagnosis or
   clinical effectiveness.
-- HRF and CHASE_DB1 remain pending external, no-fine-tuning validation.
+- HRF and CHASE_DB1 external, no-fine-tuning validation is now complete; see
+  `docs/external_validation_results.md`.
 
 Machine-readable evidence is under `provenance/official_test/`; the exact
 executed notebook is under `provenance/notebooks/executed/`.

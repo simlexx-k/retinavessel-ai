@@ -1,7 +1,7 @@
 # Frozen external-validation protocol
 
-Status: **frozen before evaluation on 14 December 2026; no external results
-have been observed.** The machine-readable source of truth is
+Status: **frozen before evaluation on 14 December 2026 and subsequently
+completed without changing the policy.** The machine-readable source of truth is
 [`external_validation_plan.json`](external_validation_plan.json).
 
 ## Purpose
@@ -66,11 +66,11 @@ settings, seed membership or incomplete dataset structures. It writes partial
 results only after completing a whole dataset/checkpoint unit, allowing a
 failed Kaggle session to resume without accepting an incomplete unit.
 
-## Planned execution
+## Execution record
 
-Kaggle V7 will attach the three already verified checkpoint archives plus the
-two external datasets, verify every frozen identity, run the repository tests,
-then execute:
+Kaggle V7 attached the three verified checkpoint archives plus both external
+datasets, verified every frozen identity, ran the repository tests, then
+executed:
 
 ```bash
 PYTHONPATH=src python -m retinavessel.external_validation \
@@ -82,6 +82,7 @@ PYTHONPATH=src python -m retinavessel.external_validation \
   --device cuda --out outputs/external_validation_v7
 ```
 
-No result belongs in the thesis until the executed notebook, environment,
-per-image records and archive checksums have been downloaded and independently
-verified into `provenance/`.
+The executed notebook, environment, 657 per-image records and archive
+checksums were downloaded and independently verified into `provenance/`. The
+results are reported separately in `external_validation_results.md` so this
+document remains the pre-result protocol record.

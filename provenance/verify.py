@@ -29,6 +29,8 @@ def main() -> int:
 
     if manifest["dataset"]["official_test_evaluated"] is not True:
         failures.append("manifest does not record the completed official test")
+    if manifest.get("external_validation", {}).get("evaluated") is not True:
+        failures.append("manifest does not record completed external validation")
 
     for record in manifest["executed_notebooks"]:
         path = ROOT / record["path"]
@@ -104,6 +106,12 @@ def main() -> int:
     ]
     if len(official_test_artifacts) != 1:
         failures.append("expected exactly one completed official-test artifact")
+    external_validation_artifacts = [
+        record for record in manifest["external_artifacts"]
+        if record.get("external_validation_evaluated") is True
+    ]
+    if len(external_validation_artifacts) != 1:
+        failures.append("expected exactly one completed external-validation artifact")
 
     for record in manifest["external_artifacts"]:
         path = args.artifacts_dir / record["filename"] if args.artifacts_dir else None

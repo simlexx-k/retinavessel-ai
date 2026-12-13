@@ -106,15 +106,14 @@ test partition. The executed notebook and 1,800 image-level records are in
 [`provenance/`](provenance/README.md); the frozen result summary is in
 [`docs/fives_official_test_results.md`](docs/fives_official_test_results.md).
 
-The next research stage is now code-complete and frozen before evaluation.
-Strict HRF and CHASE_DB1 importers, content manifests, observer/FOV rules,
-subject-grouped CHASE uncertainty and the resumable nine-checkpoint runner are
-specified in the
-[`external-validation protocol`](docs/external_validation_protocol.md).
-External results have not yet been produced.
-The commit-pinned Kaggle handoff is
-[`retinavessel-ai-v7-external-validation.ipynb`](retinavessel-ai-v7-external-validation.ipynb);
-follow the [V7 run guide](docs/kaggle_external_validation_run.md).
+The frozen HRF and CHASE_DB1 evaluation is complete. Strict dataset importers,
+content manifests, observer/FOV rules, subject-grouped CHASE uncertainty and
+the resumable nine-checkpoint runner are specified in the
+[`external-validation protocol`](docs/external_validation_protocol.md). The
+verified findings and interpretation limits are in the
+[`external-validation results`](docs/external_validation_results.md); the
+commit-pinned notebook remains at
+[`retinavessel-ai-v7-external-validation.ipynb`](retinavessel-ai-v7-external-validation.ipynb).
 
 ### Research provenance
 
@@ -151,10 +150,9 @@ python provenance/verify.py --artifacts-dir PATH/TO/DOWNLOADS --require-artifact
 
 ### Not completed yet (planned research phases)
 
-- Execute the frozen HRF and CHASE_DB1 external-domain evaluation on Kaggle and
-  independently ingest its provenance.
 - Topology-aware training loss and evaluation against naturally degraded external images.
-- Participant-level uncertainty estimates where identifiers permit and a final consolidated reproducibility report.
+- Extend participant-level uncertainty to any additional dataset exposing
+  identifiers, and complete the final consolidated reproducibility report.
 
 ## Research cautions
 

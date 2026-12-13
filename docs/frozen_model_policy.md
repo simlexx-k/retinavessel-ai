@@ -90,6 +90,7 @@ official-test mean Dice across seeds was 0.8110 ± 0.0039, compared with 0.7828
 ± 0.0149 for clean Lite U-Net and 0.7677 ± 0.0177 for standard U-Net. Full
 results are in [`fives_official_test_results.md`](fives_official_test_results.md).
 
-External HRF and CHASE_DB1 validation will use the same frozen checkpoints and
-inference policy. External results may characterize generalization but cannot
-change the frozen model decision.
+External HRF and CHASE_DB1 validation used the same frozen checkpoints and
+inference policy. The results characterize generalization and did not change
+the frozen model decision; see
+[`external_validation_results.md`](external_validation_results.md).
