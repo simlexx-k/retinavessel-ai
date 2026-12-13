@@ -17,7 +17,10 @@ Create a second **private** Kaggle dataset containing:
 
 - HRF `all.zip`, downloaded from the source recorded in
   `docs/external_validation_plan.json`;
-- CHASE_DB1 `CHASEDB1.zip`, downloaded from the Kingston dataset record.
+- CHASE_DB1 `CHASEDB1.zip`. The Kingston dataset record is the authoritative
+  source. If its archive endpoint is unavailable, the frozen plan records the
+  public reference mirror used to prepare the local copy; V7 accepts it only
+  when all 84 canonical image/mask files match the predeclared content hash.
 
 Keep the original filenames. If Kaggle expands either archive while creating
 the dataset, V7 can discover the extracted files instead. The notebook still
@@ -25,6 +28,12 @@ verifies the canonical hash, number and total bytes of all images and masks.
 It additionally verifies the exact HRF archive when that ZIP remains attached.
 Do not publish either private Kaggle dataset or include checkpoint binaries in
 Git.
+
+The `CHASEDB1.zip` currently prepared in Windows Downloads is the documented
+mirror copy (SHA-256
+`bb750b73633492d700e56d91578ee3cdb7e4dbd08279e7465583e9efd26790b6`),
+because automated retrieval from Kingston was blocked. This transport detail
+does not replace Kingston attribution and is preserved in the run provenance.
 
 ## Run
 
