@@ -13,7 +13,10 @@ def test_predeclared_official_test_is_recorded_as_completed_once():
     manifest = json.loads((PROVENANCE / "manifest.json").read_text())
 
     assert manifest["dataset"]["official_test_evaluated"] is True
-    assert manifest["planned_notebooks"] == []
+    assert all(
+        item.get("official_test_evaluated") is not True
+        for item in manifest["planned_notebooks"]
+    )
     assert {run["seed"] for run in manifest["external_artifacts"] if "seed" in run} == {7, 42, 123}
     official_runs = [
         run for run in manifest["external_artifacts"]
@@ -44,6 +47,17 @@ def test_predeclared_official_test_is_recorded_as_completed_once():
     assert v6["official_test_evaluated"] is True
     assert v6["completed_record_count"] == 1800
     assert v6["extra_diagnostic_cells"] == 1
+
+
+def test_external_validation_v7_is_frozen_but_not_yet_executed():
+    manifest = json.loads((PROVENANCE / "manifest.json").read_text())
+
+    assert len(manifest["planned_notebooks"]) == 1
+    v7 = manifest["planned_notebooks"][0]
+    assert v7["path"] == "retinavessel-ai-v7-external-validation.ipynb"
+    assert v7["pinned_code_commit"] == "c2f207ede52fae38c4cc2c416d8ffd8817c8b750"
+    assert v7["external_validation_evaluated"] is False
+    assert len(manifest["executed_notebooks"]) == 6
 
 
 def test_frozen_multiseed_decision_matches_aggregation():

@@ -24,6 +24,9 @@ of completed V1–V5 notebooks live under `notebooks/executed/`. The determinist
 three-seed aggregation inputs, outputs and script are under `aggregation/` and
 `aggregate.py`. The root V6 notebook is the frozen source template. Its executed
 counterpart and the completed official-test records are now archived here.
+The root V7 notebook is the frozen external-validation template; it remains a
+planned notebook until its executed copy and result archive are downloaded and
+verified.
 
 ## Verify
 
@@ -57,3 +60,6 @@ The official FIVES test was opened exactly once in V6 after the multi-seed
 decision and analysis policy were frozen. The ledger records all nine planned
 checkpoints, 200 images per checkpoint and 1,800 image-level rows. These results
 must not be used to revise the frozen model, threshold or inference policy.
+The same boundary applies to V7: HRF and CHASE_DB1 results measure transfer but
+cannot revise the selected configuration or choose an individual training
+seed.

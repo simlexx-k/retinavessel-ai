@@ -112,6 +112,9 @@ subject-grouped CHASE uncertainty and the resumable nine-checkpoint runner are
 specified in the
 [`external-validation protocol`](docs/external_validation_protocol.md).
 External results have not yet been produced.
+The commit-pinned Kaggle handoff is
+[`retinavessel-ai-v7-external-validation.ipynb`](retinavessel-ai-v7-external-validation.ipynb);
+follow the [V7 run guide](docs/kaggle_external_validation_run.md).
 
 ### Research provenance
 

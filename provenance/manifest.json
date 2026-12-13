@@ -78,7 +78,16 @@
       "completed_record_count": 1800
     }
   ],
-  "planned_notebooks": [],
+  "planned_notebooks": [
+    {
+      "path": "retinavessel-ai-v7-external-validation.ipynb",
+      "role": "frozen nine-checkpoint HRF and CHASE_DB1 external validation",
+      "sha256": "ccec0571f7aad40f51950c3740d302d560011ab1a448274238a7343766d50d7b",
+      "pinned_code_commit": "c2f207ede52fae38c4cc2c416d8ffd8817c8b750",
+      "code_cells": 8,
+      "external_validation_evaluated": false
+    }
+  ],
   "external_artifacts": [
     {
       "run_id": "seed42-training-v2",
