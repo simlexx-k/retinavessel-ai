@@ -15,6 +15,6 @@
 | Ethics | Public de-identified secondary data; research-only output; no diagnosis | Draftable, institutional review still applies |
 | Development results | `provenance/aggregation/`, `docs/frozen_model_policy.md` | Verified |
 | Official FIVES results | V6 notebook and output archive | Verified: 9 checkpoints, 1,800 image rows |
-| HRF/CHASE_DB1 results | Dataset-specific import and frozen evaluation | Not implemented |
+| HRF/CHASE_DB1 results | V7 notebook and external-validation ledger | Verified: 657 image-level records |
 | Prototype | `backend/`, `frontend/`, `compose.yaml` | Implemented; minor lint cleanup pending |
-| Final conclusions | Official and external evidence | Must remain pending |
+| Final conclusions | Official and external evidence | Drafted from verified evidence; supervisor review pending |

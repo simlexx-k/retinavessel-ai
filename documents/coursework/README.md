@@ -40,7 +40,8 @@ The university templates and generated Word files remain local under
 
 ## Drafting boundary
 
-The proposal can be completed from the frozen protocol and verified development
-results. The thesis now incorporates the completed one-time V6 official FIVES
-test, but must remain a working draft until HRF and CHASE_DB1 results have been
-executed and ingested; no external-generalisation findings may be invented.
+The proposal can be completed from the frozen protocol and verified results.
+The thesis incorporates the completed V6 official FIVES test and V7 HRF /
+CHASE_DB1 external validation. It remains a working draft until supervisor
+review, literature expansion, automatic table-of-contents updates, Turnitin and
+the remaining administrative signatures are complete.

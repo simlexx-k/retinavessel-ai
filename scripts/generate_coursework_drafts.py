@@ -105,8 +105,13 @@ Performance was lowest in the glaucoma group, demonstrating subgroup variation
 despite the stable overall configuration ranking. The results show that compact
 architecture and quality-aware training can jointly improve segmentation,
 topology, thin-vessel preservation and latency under the frozen within-FIVES
-protocol. HRF and CHASE_DB1 evaluation remains pending, so cross-dataset and
-clinical-generalisation claims are not made. The accompanying application is a
+protocol. Without external fine-tuning, robust lightweight U-Net achieved Dice
+0.7498 on HRF and 0.7168 on CHASE_DB1, compared with 0.7380 and 0.7233 for
+standard U-Net. It led HRF Dice and CHASE_DB1 clDice, sensitivity and
+thin-centreline recall, but not CHASE_DB1 Dice. External Dice was lower than
+official FIVES performance for every configuration, confirming domain shift
+and showing that the larger within-FIVES robust-training advantage did not
+transfer at the same magnitude. The accompanying application is a
 research-only visualisation prototype and not a diagnostic system.
 """
 
@@ -240,8 +245,8 @@ seeds. For practice, it provides a reproducible pipeline that records dataset,
 split, checkpoint, environment and result identities, enabling later audit or
 replication. For resource-constrained research groups, parameter count and
 native-resolution latency clarify what is gained or lost when replacing a
-standard U-Net with a compact model. The external HRF and CHASE_DB1 stage will
-show whether conclusions survive a change of dataset rather than only a held-out
+standard U-Net with a compact model. The external HRF and CHASE_DB1 stage tests
+whether conclusions survive a change of dataset rather than only a held-out
 split from the same source. The accompanying FastAPI and Next.js application
 demonstrates a clean separation between model inference and user interaction.
 Its value is educational and investigative: it displays vessel masks and
@@ -495,6 +500,60 @@ official-test images. These are descriptive image-level results because public
 FIVES participant identifiers are unavailable.
 """
 
+EXTERNAL_RESULTS = """
+V7 evaluated all nine frozen FIVES-trained checkpoints without fine-tuning on
+45 HRF and 28 CHASE_DB1 images, producing 657 image-level model records. On
+HRF, standard U-Net, clean lightweight U-Net and robust lightweight U-Net
+achieved across-seed Dice of 0.7380 ± 0.0089, 0.7437 ± 0.0179 and 0.7498 ±
+0.0192 respectively. The robust model led HRF Dice, while clean lightweight
+U-Net led HRF clDice (0.7982), sensitivity (0.8795) and thin-centreline recall
+(0.5011). On CHASE_DB1, standard U-Net led Dice at 0.7233 ± 0.0153, followed
+by robust lightweight U-Net at 0.7168 ± 0.0270 and clean lightweight U-Net at
+0.7113 ± 0.0213. Robust lightweight U-Net nevertheless led CHASE_DB1 clDice
+(0.7553), sensitivity (0.8329) and thin-centreline recall (0.4308).
+
+Compared with official FIVES Dice, performance decreased on both external
+datasets for every configuration. Robust lightweight U-Net decreased by 0.0612
+on HRF and 0.0942 on CHASE_DB1. It retained small Dice gains over its matched
+clean lightweight counterpart (0.0061 on HRF and 0.0054 on CHASE_DB1), but its
+larger within-FIVES advantage did not transfer at the same magnitude. The
+standard U-Net's narrow CHASE_DB1 Dice lead prevents a universal model-win
+claim. Human inter-observer CHASE_DB1 Dice was 0.7769, demonstrating the
+importance of identifying the annotation reference.
+"""
+
+EXTERNAL_RESULTS_TABLE = """
+Dataset | Configuration | Dice mean ± seed SD | Dice 95% cluster-bootstrap CI | clDice | Sensitivity | Thin recall
+HRF | Standard U-Net | 0.7380 ± 0.0089 | 0.7223–0.7540 | 0.7842 | 0.8604 | 0.4200
+HRF | Clean lightweight U-Net | 0.7437 ± 0.0179 | 0.7270–0.7599 | 0.7982 | 0.8795 | 0.5011
+HRF | Robust lightweight U-Net | 0.7498 ± 0.0192 | 0.7354–0.7651 | 0.7947 | 0.8744 | 0.4857
+CHASE_DB1 | Standard U-Net | 0.7233 ± 0.0153 | 0.7095–0.7373 | 0.7311 | 0.7676 | 0.3338
+CHASE_DB1 | Clean lightweight U-Net | 0.7113 ± 0.0213 | 0.6944–0.7266 | 0.7500 | 0.8234 | 0.4197
+CHASE_DB1 | Robust lightweight U-Net | 0.7168 ± 0.0270 | 0.6995–0.7337 | 0.7553 | 0.8329 | 0.4308
+"""
+
+FINAL_CONCLUSION = """
+The study concludes that a compact depthwise-separable U-Net can substantially
+reduce model parameters while retaining competitive retinal-vessel
+segmentation, and that controlled degradation training improved robustness,
+topology and thin-vessel preservation under the matched FIVES protocol. The
+robust lightweight configuration remained the frozen project choice after the
+official test because it combined the strongest within-FIVES accuracy with
+87.98% fewer parameters and lower latency than standard U-Net.
+
+External evidence qualifies rather than overturns that conclusion. The robust
+model led HRF Dice and led CHASE_DB1 clDice, sensitivity and thin-vessel
+recall, but standard U-Net narrowly led CHASE_DB1 Dice. Every configuration
+lost Dice outside FIVES, and the robust-training advantage over clean
+lightweight U-Net became small. The defensible conclusion is therefore that
+quality-aware lightweight training offers useful overlap, topology and
+efficiency trade-offs, but does not eliminate dataset shift or guarantee
+metric-wise superiority on a new population and annotation protocol. The
+prototype demonstrates reproducible research inference only; these experiments
+do not establish diagnostic validity, clinical effectiveness or deployment
+safety.
+"""
+
 
 def paragraph_after(doc: Document, heading: str):
     for index, paragraph in enumerate(doc.paragraphs):
@@ -610,7 +669,7 @@ def fill_common_chapters(doc: Document, proposal: bool) -> None:
         set_after(doc, heading, text)
 
 
-def fill_tables(doc: Document) -> None:
+def fill_tables(doc: Document, proposal: bool) -> None:
     terms = [
         ("Dice coefficient", "Twice the vessel intersection divided by the total predicted and reference vessel pixels within the field of view."),
         ("clDice", "A centreline-aware measure combining skeleton precision and skeleton sensitivity for tubular structures."),
@@ -630,11 +689,19 @@ def fill_tables(doc: Document) -> None:
             for cell, value in zip(row.cells, values):
                 cell.text = value
     if len(doc.tables) > 2:
-        hypotheses = [
-            ("H1", "Descriptive multi-seed comparison", "Pending final evidence", "Development evidence supportive"),
-            ("H2", "Paired degradation effects", "Pending final evidence", "Development evidence supportive"),
-            ("H3/H4", "Topology and external evaluation", "Pending external results", "Partially tested / H4 pending"),
-        ]
+        hypotheses = (
+            [
+                ("H1", "Descriptive multi-seed comparison", "Pending final evidence", "Development evidence supportive"),
+                ("H2", "Paired degradation effects", "Pending final evidence", "Development evidence supportive"),
+                ("H3/H4", "Topology and external evaluation", "Pending external results", "Partially tested / H4 pending"),
+            ]
+            if proposal
+            else [
+                ("H1", "Three-seed architecture comparison", "Parameters, latency and Dice", "Descriptively supported"),
+                ("H2", "Paired degradation effects", "Robust-minus-clean effects", "Descriptively supported"),
+                ("H3/H4", "Topology and external evaluation", "clDice, thin recall and domain shift", "Descriptively supported"),
+            ]
+        )
         for row, values in zip(doc.tables[2].rows[1:], hypotheses):
             for cell, value in zip(row.cells, values):
                 cell.text = value
@@ -678,7 +745,7 @@ def proposal() -> None:
         examples[0].text = "\n\n".join(REFERENCES)
         for paragraph in examples[1:]:
             paragraph.text = ""
-    fill_tables(doc)
+    fill_tables(doc, proposal=True)
     format_document(doc)
     DRAFTS.mkdir(parents=True, exist_ok=True)
     doc.save(DRAFTS / "RetinaVessel_AI_Proposal_Working_Draft.docx")
@@ -703,10 +770,10 @@ def thesis() -> None:
     replace_name_lines(doc)
     set_after(doc, "DEDICATION", DEDICATION)
     set_after(doc, "ACKNOWLEDGEMENTS", ACKNOWLEDGEMENTS)
-    set_after(doc, "ABSTRACT", "WORKING ABSTRACT — FINALISE AFTER EXTERNAL VALIDATION. " + ABSTRACT_THESIS.strip())
+    set_after(doc, "ABSTRACT", ABSTRACT_THESIS)
     replace_exact(doc, "[List 4–6 keywords separated by commas]", "retinal vessel segmentation, U-Net, lightweight deep learning, image quality, topology, reproducibility")
     set_after(doc, "TABLE OF CONTENTS", "[Update this automatic table in Microsoft Word after final pagination.]")
-    set_after(doc, "List of Tables", "Development-validation comparison; official FIVES across-seed configuration results; official FIVES disease-group results; external-validation results pending HRF and CHASE_DB1.")
+    set_after(doc, "List of Tables", "Development-validation comparison; official FIVES across-seed configuration results; official FIVES disease-group results; HRF and CHASE_DB1 external-validation results; CHASE_DB1 observer sensitivity analysis.")
     set_after(doc, "List of Figures", "Conceptual framework; system architecture; representative segmentation overlays; robustness and external-validation plots.")
     set_after(doc, "List of Abbreviations and Acronyms", "API – Application Programming Interface\nCNN – Convolutional Neural Network\nFIVES – Fundus Image Vessel Segmentation dataset\nFOV – Field of View\nGPU – Graphics Processing Unit\nHRF – High-Resolution Fundus dataset\nIoU – Intersection over Union")
     set_after(doc, "List of Appendices", "Appendix A: Frozen experiment plan and instruments\nAppendix B: Code and provenance records\nAppendix C: Turnitin similarity report")
@@ -717,7 +784,7 @@ def thesis() -> None:
     replace_starts(doc, "[State and justify using appropriate formula", METHODOLOGY["3.5 Sampling Design"])
     replace_starts(doc, "[Describe and justify the sampling procedure", "The frozen FIVES development split is disease- and quality-stratified at image level. Public patient identifiers are unavailable, which is declared as a limitation. External datasets are evaluated in full.")
     replace_starts(doc, "[Describe instruments:", "Public image/mask datasets, audit and checksum tools, frozen split manifests, training/evaluation code, result tables, checkpoint hashes and the research web application are the study instruments.")
-    replace_starts(doc, "[Step-by-step description", "Data acquisition, audit and development splitting preceded matched training. Three seeds were completed before aggregation and policy freeze. V6 then executed the one-time official FIVES test under the unchanged plan; HRF and CHASE_DB1 follow without fine-tuning.")
+    replace_starts(doc, "[Step-by-step description", "Data acquisition, audit and development splitting preceded matched training. Three seeds were completed before aggregation and policy freeze. V6 then executed the one-time official FIVES test under the unchanged plan. V7 subsequently evaluated HRF and CHASE_DB1 without fine-tuning, resizing, threshold changes or postprocessing.")
     replace_starts(doc, "[How content, construct", "Validity is supported through literature-aligned definitions, complementary overlap/topology measures, frozen selection boundaries and external datasets. FOV and annotation limitations are reported.")
     replace_starts(doc, "[How reliability was tested", "Three predeclared seeds, deterministic manifests, exact hashes, resume-safe checkpoints, tests, environment capture and bootstrap intervals support computational reproducibility.")
 
@@ -731,10 +798,10 @@ def thesis() -> None:
     }
     for old, new in replacements.items():
         replace_exact(doc, old, new)
-    set_after(doc, "4.1 Introduction", "This chapter records verified development and one-time official FIVES test evidence. HRF and CHASE_DB1 external results remain pending and are not inferred from within-FIVES performance.")
-    set_after(doc, "4.2 Dataset and Experimental Coverage", "FIVES audit covered all 800 official image–mask pairs. Seven official-training records were excluded under the pre-model policy, leaving 504 training and 89 frozen validation images; the 200-image official test remained sealed throughout development. Nine best checkpoints represented three configurations across seeds 7, 42 and 123. Each seed completed a 3 × 9 × 89 validation matrix before the frozen decision, followed by one V6 official-test run containing 9 × 200 = 1,800 image-level evaluations.")
+    set_after(doc, "4.1 Introduction", "This chapter records verified development, one-time official FIVES test and no-fine-tuning HRF/CHASE_DB1 external-validation evidence. Results are separated by dataset because annotation and field-of-view policies differ, and external findings did not reselect the model.")
+    set_after(doc, "4.2 Dataset and Experimental Coverage", "FIVES audit covered all 800 official image–mask pairs. Seven official-training records were excluded under the pre-model policy, leaving 504 training and 89 frozen validation images; the 200-image official test remained sealed throughout development. Nine best checkpoints represented three configurations across seeds 7, 42 and 123. Each seed completed a 3 × 9 × 89 validation matrix before the frozen decision. V6 then produced 9 × 200 = 1,800 official-test records, and V7 produced 9 × (45 HRF + 28 CHASE_DB1) = 657 external records.")
     set_after(doc, "4.3 Dataset Audit and Characteristics", "The audit verified file pairing, dimensions, foreground fractions, empty/full masks, exact duplicates, cross-split matches and conflicting labels. Disease and coarse quality strata were preserved in development splitting. Public FIVES participant identifiers were unavailable, so no participant-disjoint claim is made.")
-    replace_starts(doc, "[[Insert Table: Demographic Profile", "Dataset / partition | Image count\nFIVES official release | 800\nOfficial training release | 600\nDevelopment training | 504\nDevelopment validation | 89\nPre-model exclusions | 7\nOfficial test | 200 (completed once in V6)\n\nThis computational study has no respondent demographics. The official test contains 50 images in each of the four encoded disease groups.")
+    replace_starts(doc, "[[Insert Table: Demographic Profile", "Dataset / partition | Image count\nFIVES official release | 800\nOfficial training release | 600\nDevelopment training | 504\nDevelopment validation | 89\nPre-model exclusions | 7\nOfficial test | 200 (completed once in V6)\nHRF external set | 45\nCHASE_DB1 external set | 28 images from 14 children\n\nThis computational study has no respondent demographics. The official FIVES test contains 50 images in each of four encoded disease groups; HRF contains 15 healthy, 15 diabetic-retinopathy and 15 glaucoma images.")
     set_after(doc, "4.4 Development-Validation Performance", DEVELOPMENT_RESULTS)
     set_after(doc, "4.5 Robustness, Topology and Efficiency Findings", "The degradation-trained lightweight configuration produced positive robust-minus-clean-lite mean effects for Dice, clDice and thin-centreline recall under all eight predefined degradation conditions across the three seeds. Severe contrast, illumination and noise remained challenging. Absolute thin-centreline recall was substantially lower than Dice, confirming that overlap alone concealed fine-vessel failures. Latency and parameter storage improved, while peak accelerator allocation did not.")
     replace_starts(doc, "4.6.1", "4.6.1 Audit and baseline findings")
@@ -744,16 +811,16 @@ def thesis() -> None:
     replace_starts(doc, "4.6.3", "4.6.3 Official FIVES test and external-validation findings")
     remaining_findings = [p for p in doc.paragraphs if p.text.strip() == "[Present and interpret results.]" ]
     if remaining_findings:
-        remaining_findings[0].text = OFFICIAL_RESULTS.strip() + "\n\n" + OFFICIAL_DISEASE_RESULTS.strip() + "\n\nHRF and CHASE_DB1 results remain pending and will be reported only from verified no-fine-tuning artifacts."
+        remaining_findings[0].text = OFFICIAL_RESULTS.strip() + "\n\n" + OFFICIAL_DISEASE_RESULTS.strip() + "\n\n" + EXTERNAL_RESULTS.strip()
     placeholders = [p for p in doc.paragraphs if p.text.strip() == "[[Insert relevant tables/figures]]"]
     if placeholders:
         placeholders[0].text = "Dataset / partition | Image count\nFIVES official release | 800\nDevelopment training | 504\nDevelopment validation | 89\nPre-model exclusions | 7\nOfficial test | 200 (completed once in V6)"
     if len(placeholders) > 1:
         placeholders[1].text = "Configuration | Parameters | Dice mean ± SD | clDice mean ± SD | Thin recall mean ± SD\nStandard U-Net | 1,964,097 | 0.8124 ± 0.0147 | 0.8199 ± 0.0173 | 0.2021 ± 0.0212\nClean lightweight U-Net | 236,156 | 0.8235 ± 0.0069 | 0.8337 ± 0.0094 | 0.2579 ± 0.0513\nRobust lightweight U-Net | 236,156 | 0.8466 ± 0.0023 | 0.8572 ± 0.0040 | 0.3546 ± 0.0073"
     if len(placeholders) > 2:
-        placeholders[-1].text = OFFICIAL_RESULTS_TABLE.strip() + "\n\n[PENDING: insert verified HRF and CHASE_DB1 tables and figures after external evaluation.]"
-    set_after(doc, "4.7 Status of Predeclared Hypotheses", "Development and official FIVES evidence support H1–H3 descriptively: the robust lightweight configuration used 87.98% fewer parameters, reduced official-test mean T4 latency by 46.68%, improved degradation robustness, and produced larger gains in topology and thin-vessel measures than Dice alone suggested. H4 remains untested until HRF and CHASE_DB1 evaluation. No post-hoc seed, threshold or configuration selection was made from official-test performance.")
-    replace_starts(doc, "[Discuss each finding in relation", "The following subsections interpret completed development findings against the objectives and literature. Official-test and external discussion remains pending verified artifacts.")
+        placeholders[-1].text = OFFICIAL_RESULTS_TABLE.strip() + "\n\n" + EXTERNAL_RESULTS_TABLE.strip()
+    set_after(doc, "4.7 Status of Predeclared Hypotheses", "H1–H4 were assessed descriptively under the predeclared protocol rather than through null-hypothesis significance testing. H1 was supported by an 87.98% parameter reduction and lower latency with competitive segmentation. H2 was supported by positive robust-minus-clean effects under all predefined development degradations. H3 was supported because clDice and thin-centreline recall exposed differences not captured by Dice alone. H4 was supported because every configuration lost Dice on HRF and CHASE_DB1 relative to official FIVES. No post-hoc seed, threshold or configuration selection was made from test or external performance.")
+    replace_starts(doc, "[Discuss each finding in relation", "The following subsections interpret the completed development, official-test and external findings against the objectives and literature while retaining the non-clinical boundary.")
     replace_starts(doc, "4.8.1", "4.8.1 Discussion of audit and baseline findings")
     replace_starts(doc, "[[Discuss findings in context", "The audit and fixed-split process address reproducibility and data-quality weaknesses identified in medical-image research. The standard U-Net provides a matched reference rather than a selectively quoted literature benchmark.")
     replace_starts(doc, "4.8.2", "4.8.2 Discussion of efficiency, robustness and topology")
@@ -763,10 +830,10 @@ def thesis() -> None:
     replace_starts(doc, "4.8.3", "4.8.3 Discussion of official FIVES and external validation")
     remaining_discussions = [p for p in doc.paragraphs if p.text.strip() == "[[Discuss findings]]"]
     if remaining_discussions:
-        remaining_discussions[0].text = "The official test preserved the development-stage configuration ranking and showed markedly lower seed variability for robust lightweight U-Net. Its 0.8110 mean Dice was below its 0.8466 development-validation mean, illustrating the optimism that can remain even with a frozen split. Group G had the lowest Dice for every configuration, while the robust model improved thin-centreline recall without sacrificing its aggregate ranking. These results strengthen the within-FIVES conclusion but do not establish cross-dataset generalisation; HRF and CHASE_DB1 remain pending."
+        remaining_discussions[0].text = "The official test preserved the development-stage configuration ranking and showed markedly lower seed variability for robust lightweight U-Net. Its 0.8110 mean Dice was below its 0.8466 development-validation mean, illustrating the optimism that can remain even with a frozen split. External Dice fell again for all configurations. Robust lightweight U-Net led HRF Dice and CHASE_DB1 topology and sensitivity, but standard U-Net narrowly led CHASE_DB1 Dice. This mixed transfer result aligns with domain-shift theory and shows why within-dataset leadership should not be converted into a universal superiority claim. Human-observer disagreement further demonstrates that annotation policy affects the apparent benchmark score."
 
-    set_after(doc, "5.1 Introduction", "This chapter summarises the verified FIVES development and official-test evidence. Cross-dataset conclusions and final recommendations still require HRF and CHASE_DB1 evaluation.")
-    replace_starts(doc, "[Summarise the key findings for each objective", "The summaries below distinguish completed development evidence from pending official and external findings.")
+    set_after(doc, "5.1 Introduction", "This chapter synthesises the verified FIVES development, official-test and HRF/CHASE_DB1 external-validation evidence, then presents conclusions, recommendations and the study contribution within its research-only boundary.")
+    replace_starts(doc, "[Summarise the key findings for each objective", "The summaries below align the completed evidence with the four study objectives.")
     replace_starts(doc, "5.2.1", "5.2.1 Audit and baseline summary")
     replace_starts(doc, "[[Key finding summary]]", "The original FIVES release was verified and audited, exclusions were predeclared, and a fixed development split supported a standard U-Net baseline.")
     replace_starts(doc, "5.2.2", "5.2.2 Lightweight and robustness summary")
@@ -776,13 +843,13 @@ def thesis() -> None:
     replace_starts(doc, "5.2.3", "5.2.3 Official FIVES and external-validation summary")
     remaining_summaries = [p for p in doc.paragraphs if p.text.strip() == "[[Key finding summary]]"]
     if remaining_summaries:
-        remaining_summaries[0].text = "The one-time official FIVES test completed 1,800 evaluations and retained the robust lightweight configuration as the across-seed leader: Dice 0.8110 ± 0.0039, clDice 0.8194 ± 0.0057 and thin-centreline recall 0.3241 ± 0.0014. Group G was consistently the most difficult subgroup. External HRF and CHASE_DB1 validation remains pending."
-    set_after(doc, "5.3 Conclusions", "INTERIM PENDING EXTERNAL VALIDATION: The completed FIVES evidence shows that computational efficiency and improved segmentation robustness can coexist under the frozen protocol. The degradation-trained lightweight U-Net retained its lead on the official test, used substantially fewer parameters, reduced latency and improved topology/thin-vessel outcomes. The lower official-test scores relative to development validation and the weak group-G performance reinforce the need for held-out and subgroup analysis. A cross-dataset or clinical-generalisation conclusion cannot be drawn until HRF and CHASE_DB1 are complete.")
-    set_after(doc, "5.4.1 Recommendations for Practice / Policy", "Preserve the frozen V6 results and provenance, retain metric-specific efficiency claims, complete external validation without fine-tuning, and maintain the research-only application boundary. Do not promote the prototype for clinical use without independent prospective validation and governance.")
-    set_after(doc, "5.4.2 Recommendations for Further Research", "Evaluate HRF and CHASE_DB1 without fine-tuning; investigate participant-aware datasets, official FOV sensitivity, topology-aware training and prospective multi-centre validation in future work.")
-    set_after(doc, "5.5 Contribution to Knowledge", "The demonstrated contribution is an auditable matched account of how compact architecture and quality-aware training affect overlap, vascular topology, thin-vessel sensitivity, robustness and efficiency across seeds and the held-out FIVES test, supported by an end-to-end reproducible prototype rather than a novel diagnostic claim. The cross-dataset portion of this contribution remains pending.")
+        remaining_summaries[0].text = "The one-time official FIVES test completed 1,800 evaluations and retained robust lightweight U-Net as the across-seed leader: Dice 0.8110 ± 0.0039, clDice 0.8194 ± 0.0057 and thin-centreline recall 0.3241 ± 0.0014. V7 added 657 external records. Robust lightweight U-Net led HRF Dice at 0.7498 and CHASE_DB1 clDice at 0.7553, but standard U-Net led CHASE_DB1 Dice at 0.7233. The external decline across all models confirmed domain shift."
+    set_after(doc, "5.3 Conclusions", FINAL_CONCLUSION)
+    set_after(doc, "5.4.1 Recommendations for Practice / Policy", "Retain the research-only classification of the application; preserve hash-addressed models and result provenance; report overlap, topology and sensitivity together; and state the dataset, observer and FOV policy with every score. Do not use the prototype for diagnosis, triage or treatment decisions without prospective clinical validation, governance, security review and regulatory assessment.")
+    set_after(doc, "5.4.2 Recommendations for Further Research", "Investigate topology-aware training objectives, participant-aware and multi-centre datasets, calibration and threshold transport, additional observer annotations, official-versus-derived FOV sensitivity, prospective image-quality evaluation and broader hardware benchmarking. Future work should test whether domain adaptation can improve transfer without concealing dataset-specific failure modes.")
+    set_after(doc, "5.5 Contribution to Knowledge", "The study contributes an auditable matched account of how compact architecture and quality-aware training affect overlap, vascular topology, thin-vessel sensitivity, robustness and efficiency across three seeds, a sealed official test and two external datasets. It shows that degradation training can strengthen within-domain performance and retain some external topology benefit, while its accuracy advantage may contract or change ranking under domain shift. The contribution also includes a hash-addressed reproducibility ledger and an end-to-end research prototype; it does not claim a novel diagnostic method.")
     set_after(doc, "Appendix A: Research Instruments", "Frozen protocol, audit report, split manifest, checkpoint plan and evaluation commands are available in the public repository: https://github.com/simlexx-k/retinavessel-ai")
-    set_after(doc, "Appendix B: Raw Data / Code Excerpts (if applicable)", "The repository contains source code, the executed V6 notebook and compact official-test provenance, including 1,800 image-level records. Large public datasets and checkpoint archives are referenced by checksum rather than embedded in this thesis.")
+    set_after(doc, "Appendix B: Raw Data / Code Excerpts (if applicable)", "The repository contains source code, executed V6 and V7 notebooks, 1,800 official-test records, 657 external-validation records, summary tables, environment snapshots and checksum manifests. Large public datasets and checkpoint archives are referenced by checksum rather than embedded in this thesis.")
     set_after(doc, "Appendix C: Turnitin Similarity Report", "[ATTACH THE FINAL TURNITIN SIMILARITY REPORT BEFORE SUBMISSION.]")
     replace_starts(doc, "[List all references cited", "Working references follow. Expand to the required 50–100 supervisor-approved sources before final thesis submission.")
     examples = [p for p in doc.paragraphs if p.text.strip().startswith("Author,")]
@@ -791,7 +858,7 @@ def thesis() -> None:
         examples[0].text = "\n\n".join(thesis_references)
         for paragraph in examples[1:]:
             paragraph.text = ""
-    fill_tables(doc)
+    fill_tables(doc, proposal=False)
     format_document(doc)
     DRAFTS.mkdir(parents=True, exist_ok=True)
     doc.save(DRAFTS / "RetinaVessel_AI_Thesis_Working_Draft.docx")
