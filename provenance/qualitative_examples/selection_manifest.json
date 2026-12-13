@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "purpose": "Reproducible qualitative success and failure analysis",
+  "selection_basis": {
+    "partition": "FIVES original official test partition",
+    "configuration": "lite_robust",
+    "aggregation": "unweighted arithmetic mean over seeds per image",
+    "expected_seeds": [
+      7,
+      42,
+      123
+    ],
+    "rules": {
+      "best_overlap": "maximum across-seed mean Dice",
+      "typical_median": "minimum absolute distance from median across-seed mean Dice",
+      "extreme_disagreement": "minimum across-seed mean Dice",
+      "ordinary_low_performance": "minimum across-seed mean Dice at or above 0.05",
+      "thin_vessel_failure_despite_high_dice": "minimum across-seed mean thin-centreline recall among images at or above the median across-seed mean Dice"
+    },
+    "official_results": "provenance/official_test/official_test_per_image.csv",
+    "official_results_sha256": "09340d160f929b569510f1019296256dedbbede9951f0f869c48aadd9e1bf13e"
+  },
+  "rendering": {
+    "checkpoint": "models/lite_robust_seed42_candidate-b48e12f1e17c.pt",
+    "checkpoint_sha256": "b48e12f1e17c7434f14b2adf51b2aac976b7a07b007049d7463eac34fa567395",
+    "render_seed": 42,
+    "device": "cpu",
+    "architecture": "lite_unet",
+    "tile": 384,
+    "overlap": 64,
+    "threshold": 0.5,
+    "native_resolution_inference": true,
+    "display_downscale_only": 560,
+    "error_colors": {
+      "true_positive": "green",
+      "false_positive": "red",
+      "false_negative": "blue"
+    }
+  },
+  "cases": [
+    {
+      "role": "best_overlap",
+      "image_id": "106_G",
+      "disease_group": "G",
+      "seeds": [
+        7,
+        42,
+        123
+      ],
+      "mean_dice": 0.9252900463982595,
+      "mean_cldice": 0.9319647784076821,
+      "mean_thin_centerline_recall": 0.6140819964349377,
+      "source_image": "data/fives/FIVES A Fundus Image Dataset for AI-based Vessel Segmentation/test/Original/106_G.png",
+      "source_image_sha256": "7f0fd9247f3f135e8603e45dd091aff84ece6c8ec8b6dd51ac69df4a5007d6e5",
+      "ground_truth": "data/fives/FIVES A Fundus Image Dataset for AI-based Vessel Segmentation/test/Ground truth/106_G.png",
+      "ground_truth_sha256": "95024c6928834a86b7c20d7618770716a0480eaaf17a9b507cb8d3f637880238",
+      "official_render_seed_metrics": {
+        "dice": 0.9262043446130902,
+        "iou": 0.8625517713417833,
+        "sensitivity": 0.9436610095378645,
+        "specificity": 0.9877697233116723,
+        "precision": 0.909381806306508,
+        "cldice": 0.9297345826899875,
+        "thin_centerline_recall": 0.5258467023172906,
+        "skeleton_component_ratio": 33.0
+      },
+      "locally_recomputed_render_metrics": {
+        "tp": 345296,
+        "fp": 34408,
+        "fn": 20614,
+        "tn": 2778938,
+        "dice": 0.9262057847626252,
+        "iou": 0.8625542693558621,
+        "sensitivity": 0.9436637424503294,
+        "specificity": 0.9877697233116723,
+        "precision": 0.9093820449613383,
+        "cldice": 0.9297345826899875,
+        "thin_centerline_pixels": 1122,
+        "thin_centerline_recall": 0.5258467023172906,
+        "predicted_skeleton_components": 66,
+        "truth_skeleton_components": 2,
+        "skeleton_component_ratio": 33.0
+      },
+      "panel": "outputs/qualitative_examples/best_overlap__106_G.png",
+      "panel_sha256": "a55f18a0de147ceb83cfbcf2807fcaf3513a1db98ad135665923e87b688156e2"
+    },
+    {
+      "role": "typical_median",
+      "image_id": "126_G",
+      "disease_group": "G",
+      "seeds": [
+        7,
+        42,
+        123
+      ],
+      "mean_dice": 0.8516388086132918,
+      "mean_cldice": 0.8661304211690047,
+      "mean_thin_centerline_recall": 0.4792731402612152,
+      "source_image": "data/fives/FIVES A Fundus Image Dataset for AI-based Vessel Segmentation/test/Original/126_G.png",
+      "source_image_sha256": "839360404bdf4ffd5573ee6ba363be2a04549800a853841107c51c92a82905a1",
+      "ground_truth": "data/fives/FIVES A Fundus Image Dataset for AI-based Vessel Segmentation/test/Ground truth/126_G.png",
+      "ground_truth_sha256": "8c73cf5d8f04e229c95b2f391f583857e012aa9b09720f68584b39617347dac5",
+      "official_render_seed_metrics": {
+        "dice": 0.8409058903355481,
+        "iou": 0.7254854315315117,
+        "sensitivity": 0.8202604992694531,
+        "specificity": 0.9893609519851216,
+        "precision": 0.8626173747455512,
+        "cldice": 0.8546982100820871,
+        "thin_centerline_recall": 0.44718909710391824,
+        "skeleton_component_ratio": 11.0
+      },
+      "locally_recomputed_render_metrics": {
+        "tp": 197052,
+        "fp": 31383,
+        "fn": 43179,
+        "tn": 2918411,
+        "dice": 0.8409058903355481,
+        "iou": 0.7254854315315117,
+        "sensitivity": 0.8202604992694531,
+        "specificity": 0.9893609519851216,
+        "precision": 0.8626173747455512,
+        "cldice": 0.8546982100820871,
+        "thin_centerline_pixels": 1174,
+        "thin_centerline_recall": 0.44718909710391824,
+        "predicted_skeleton_components": 88,
+        "truth_skeleton_components": 8,
+        "skeleton_component_ratio": 11.0
+      },
+      "panel": "outputs/qualitative_examples/typical_median__126_G.png",
+      "panel_sha256": "8367463ed44e82322c99c2dd017f50394f572165c408fc52e5ecd53d3a21dda5"
+    },
+    {
+      "role": "extreme_disagreement",
+      "image_id": "123_G",
+      "disease_group": "G",
+      "seeds": [
+        7,
+        42,
+        123
+      ],
+      "mean_dice": 0.005051340255086829,
+      "mean_cldice": 0.009008119295131083,
+      "mean_thin_centerline_recall": 0.0,
+      "source_image": "data/fives/FIVES A Fundus Image Dataset for AI-based Vessel Segmentation/test/Original/123_G.png",
+      "source_image_sha256": "4f7ec1163270d8376ad1d2d98fe079051d7e6f8d42d888f1bf239e7b3ed22240",
+      "ground_truth": "data/fives/FIVES A Fundus Image Dataset for AI-based Vessel Segmentation/test/Ground truth/123_G.png",
+      "ground_truth_sha256": "9cc74e332272ad18a26d36bbbf3665ebc888f98e3df42bedf4e282e0efe718fe",
+      "official_render_seed_metrics": {
+        "dice": 0.007864488808227465,
+        "iou": 0.0039477679927118125,
+        "sensitivity": 0.00403544418105881,
+        "specificity": 0.9994930007366628,
+        "precision": 0.15376344086021507,
+        "cldice": 0.01907170546653123,
+        "thin_centerline_recall": 0.0,
+        "skeleton_component_ratio": 11.0
+      },
+      "locally_recomputed_render_metrics": {
+        "tp": 286,
+        "fp": 1574,
+        "fn": 70586,
+        "tn": 3102967,
+        "dice": 0.007864488808227465,
+        "iou": 0.0039477679927118125,
+        "sensitivity": 0.00403544418105881,
+        "specificity": 0.9994930007366628,
+        "precision": 0.15376344086021507,
+        "cldice": 0.01907170546653123,
+        "thin_centerline_pixels": 115,
+        "thin_centerline_recall": 0.0,
+        "predicted_skeleton_components": 22,
+        "truth_skeleton_components": 2,
+        "skeleton_component_ratio": 11.0
+      },
+      "panel": "outputs/qualitative_examples/extreme_disagreement__123_G.png",
+      "panel_sha256": "4c4e2efd4c5ed4661788ed72b4c11021d973e01ccce2c7bcf535c225fec348c3"
+    },
+    {
+      "role": "ordinary_low_performance",
+      "image_id": "113_G",
+      "disease_group": "G",
+      "seeds": [
+        7,
+        42,
+        123
+      ],
+      "mean_dice": 0.23391627219460487,
+      "mean_cldice": 0.2208083824932702,
+      "mean_thin_centerline_recall": 0.06517311608961303,
+      "source_image": "data/fives/FIVES A Fundus Image Dataset for AI-based Vessel Segmentation/test/Original/113_G.png",
+      "source_image_sha256": "104ca2a476f304606097bc78b39d06bcb7b5948fcb8bce1ff0f81871d8b81b53",
+      "ground_truth": "data/fives/FIVES A Fundus Image Dataset for AI-based Vessel Segmentation/test/Ground truth/113_G.png",
+      "ground_truth_sha256": "bcbf19dd7e9eb4de297b26ce61c5a8043c5605ca959b91b493231ed19af8657a",
+      "official_render_seed_metrics": {
+        "dice": 0.2650089092845695,
+        "iou": 0.15274367153971496,
+        "sensitivity": 0.15566418355533207,
+        "specificity": 0.9993438330743447,
+        "precision": 0.8906061822561221,
+        "cldice": 0.26299462553991787,
+        "thin_centerline_recall": 0.05295315682281059,
+        "skeleton_component_ratio": 13.666666666666666
+      },
+      "locally_recomputed_render_metrics": {
+        "tp": 13311,
+        "fp": 1635,
+        "fn": 72200,
+        "tn": 2490109,
+        "dice": 0.2650089092845695,
+        "iou": 0.15274367153971496,
+        "sensitivity": 0.15566418355533207,
+        "specificity": 0.9993438330743447,
+        "precision": 0.8906061822561221,
+        "cldice": 0.26299462553991787,
+        "thin_centerline_pixels": 491,
+        "thin_centerline_recall": 0.05295315682281059,
+        "predicted_skeleton_components": 41,
+        "truth_skeleton_components": 3,
+        "skeleton_component_ratio": 13.666666666666666
+      },
+      "panel": "outputs/qualitative_examples/ordinary_low_performance__113_G.png",
+      "panel_sha256": "c12dffe7b91425ac478cd241697e565e23dcbff0ecf542b8dae0623b00f5942d"
+    },
+    {
+      "role": "thin_vessel_failure_despite_high_dice",
+      "image_id": "44_A",
+      "disease_group": "A",
+      "seeds": [
+        7,
+        42,
+        123
+      ],
+      "mean_dice": 0.8641951892907006,
+      "mean_cldice": 0.8665940408381521,
+      "mean_thin_centerline_recall": 0.12698412698412698,
+      "source_image": "data/fives/FIVES A Fundus Image Dataset for AI-based Vessel Segmentation/test/Original/44_A.png",
+      "source_image_sha256": "662605f3054b7a82da2335eb5c341f72b70bddeeabc9b9ed652e69f5442ce95e",
+      "ground_truth": "data/fives/FIVES A Fundus Image Dataset for AI-based Vessel Segmentation/test/Ground truth/44_A.png",
+      "ground_truth_sha256": "bcffd4be855f17da94b11ee2dca92a33273a24b956686fa7ea611f996c23b62a",
+      "official_render_seed_metrics": {
+        "dice": 0.8126688237472031,
+        "iou": 0.6844500001355781,
+        "sensitivity": 0.6923384962245158,
+        "specificity": 0.9985231759799951,
+        "precision": 0.9836256580716309,
+        "cldice": 0.8233407955984574,
+        "thin_centerline_recall": 0.06984126984126984,
+        "skeleton_component_ratio": 13.0
+      },
+      "locally_recomputed_render_metrics": {
+        "tp": 252419,
+        "fp": 4202,
+        "fn": 112170,
+        "tn": 2841093,
+        "dice": 0.8126688237472031,
+        "iou": 0.6844500001355781,
+        "sensitivity": 0.6923384962245158,
+        "specificity": 0.9985231759799951,
+        "precision": 0.9836256580716309,
+        "cldice": 0.8233407955984574,
+        "thin_centerline_pixels": 1260,
+        "thin_centerline_recall": 0.06984126984126984,
+        "predicted_skeleton_components": 78,
+        "truth_skeleton_components": 6,
+        "skeleton_component_ratio": 13.0
+      },
+      "panel": "outputs/qualitative_examples/thin_vessel_failure_despite_high_dice__44_A.png",
+      "panel_sha256": "62b6eef3fe96c58f675f6daeb8d91f5f38cc723127df994e10feaf39697e0c65"
+    }
+  ]
+}

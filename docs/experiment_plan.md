@@ -26,7 +26,7 @@ than reselecting the model.**
 - [x] Repeat under the declared 30-epoch maximum / patience-5 policy.
 - [x] Run full untouched primary test once, with declared threshold and FOV method.
 - [x] Include clDice and parameter count in summary tables.
-- [ ] Save examples of genuine successes and failures.
+- [x] Save metric-selected examples of genuine successes and failures with hashed provenance.
 
 ## Generalization & extension gate
 
