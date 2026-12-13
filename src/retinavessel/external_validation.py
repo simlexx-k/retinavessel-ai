@@ -43,8 +43,17 @@ def _digest(path: Path) -> str:
 def _write_csv(path: Path, rows: list[dict[str, object]]) -> None:
     if not rows:
         raise ValueError(f"Refusing to write empty table: {path}")
+    # Some combined external tables deliberately contain dataset-specific
+    # columns (for example image-bootstrap HRF intervals and subject-bootstrap
+    # CHASE_DB1 intervals). Build a stable union instead of assuming that the
+    # first row defines the complete schema.
+    fieldnames = list(dict.fromkeys(
+        field
+        for row in rows
+        for field in row
+    ))
     with path.open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
+        writer = csv.DictWriter(stream, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 

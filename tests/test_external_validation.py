@@ -1,4 +1,5 @@
 import copy
+import csv
 import json
 from pathlib import Path
 
@@ -7,6 +8,7 @@ import pytest
 from retinavessel.external_validation import (
     _cluster_bootstrap,
     _configuration_summaries,
+    _write_csv,
     validate_external_plan,
 )
 from retinavessel.official_test import METRICS
@@ -91,3 +93,22 @@ def test_configuration_summary_preserves_three_seed_structure_per_dataset():
     assert chase["image_count_per_seed"] == 4
     assert chase["bootstrap_unit"] == "subject"
     assert chase["bootstrap_unit_count"] == 2
+
+
+def test_csv_writer_uses_union_of_dataset_specific_columns(tmp_path):
+    destination = tmp_path / "combined.csv"
+    _write_csv(destination, [
+        {"dataset": "hrf", "dice_image_bootstrap_ci95_lower": 0.7},
+        {"dataset": "chase_db1", "dice_subject_bootstrap_ci95_lower": 0.6},
+    ])
+
+    with destination.open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+
+    assert list(rows[0]) == [
+        "dataset",
+        "dice_image_bootstrap_ci95_lower",
+        "dice_subject_bootstrap_ci95_lower",
+    ]
+    assert rows[0]["dice_subject_bootstrap_ci95_lower"] == ""
+    assert rows[1]["dice_image_bootstrap_ci95_lower"] == ""
