@@ -55,7 +55,7 @@ def test_external_validation_v7_is_frozen_but_not_yet_executed():
     assert len(manifest["planned_notebooks"]) == 1
     v7 = manifest["planned_notebooks"][0]
     assert v7["path"] == "retinavessel-ai-v7-external-validation.ipynb"
-    assert v7["pinned_code_commit"] == "c2f207ede52fae38c4cc2c416d8ffd8817c8b750"
+    assert v7["pinned_code_commit"] == "6694e0902b76a2c73d0bc55c39e5168e65b64e68"
     assert v7["external_validation_evaluated"] is False
     assert len(manifest["executed_notebooks"]) == 6
 

@@ -82,8 +82,8 @@
     {
       "path": "retinavessel-ai-v7-external-validation.ipynb",
       "role": "frozen nine-checkpoint HRF and CHASE_DB1 external validation",
-      "sha256": "ccec0571f7aad40f51950c3740d302d560011ab1a448274238a7343766d50d7b",
-      "pinned_code_commit": "c2f207ede52fae38c4cc2c416d8ffd8817c8b750",
+      "sha256": "8e1ff5b6d017e37f70d2c1e8bfabc4a656d0619dbc0185a1edca8bbbbe3a679b",
+      "pinned_code_commit": "6694e0902b76a2c73d0bc55c39e5168e65b64e68",
       "code_cells": 8,
       "external_validation_evaluated": false
     }

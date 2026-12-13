@@ -44,10 +44,35 @@ does not replace Kingston attribution and is preserved in the run provenance.
 5. Choose **Run all** without editing the frozen plan or notebook cells.
 
 The notebook pins code commit
-`c2f207ede52fae38c4cc2c416d8ffd8817c8b750`. It verifies all nine
+`6694e0902b76a2c73d0bc55c39e5168e65b64e68`. It verifies all nine
 checkpoints, both dataset manifests and the project test suite before
 inference. The runner saves only complete dataset/checkpoint units, so the
 evaluation cell can resume within the same unchanged Kaggle session.
+
+### Recovery from the original V7 summary-writer failure
+
+The first V7 execution completed all 657 inferences but stopped while writing
+the mixed HRF/CHASE summary table. The partial table and state are valid. In
+that still-open Kaggle session, run the following new code cell once, then
+rerun only the original evaluation cell and every cell below it:
+
+```python
+FIXED_COMMIT = "6694e0902b76a2c73d0bc55c39e5168e65b64e68"
+subprocess.run(["git", "-C", str(REPO), "fetch", "origin", "main"], check=True)
+subprocess.run(["git", "-C", str(REPO), "checkout", "--detach", FIXED_COMMIT], check=True)
+actual_commit = subprocess.check_output(
+    ["git", "rev-parse", "HEAD"], cwd=REPO, text=True
+).strip()
+assert actual_commit == FIXED_COMMIT
+preflight["code_commit"] = actual_commit
+preflight["resumed_after_summary_writer_fix"] = True
+(RUN_ROOT / "preflight.json").write_text(json.dumps(preflight, indent=2) + "\n")
+print("Repair loaded; rerun the evaluation cell now:", actual_commit)
+```
+
+The evaluation cell detects `external_state.json`, adds `--resume`, loads all
+657 saved records and skips every completed dataset/checkpoint unit. It then
+regenerates the summaries and report; it does not repeat model inference.
 
 Expect 657 full-image inferences: 9 checkpoints × (45 HRF + 28 CHASE_DB1).
 HRF's 3504×2336 images dominate runtime. Keep the session open until the final
