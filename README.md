@@ -9,7 +9,7 @@ A reproducible, **research-only** BSc Data Science project starter. It performs 
 | Dataset | Images | What it provides | Access / rights |
 |---|---:|---|---|
 | [FIVES (Figshare original)](https://figshare.com/articles/figure/FIVES_A_Fundus_Image_Dataset_for_AI-based_Vessel_Segmentation/19688169) | 800 | 2048x2048 RGB images, manual vessel masks, image-quality ratings, official train/test | Direct public download, CC BY 4.0 |
-| [HRF](https://www5.informatik.uni-erlangen.de/research/data/fundus-images/) | 45 | Expert vessel masks and official FOV masks | Public download; check the provider's reuse rules |
+| [HRF](https://www5.cs.fau.de/indexbbb3.html?L=&id=1531&type=98) | 45 | Expert vessel masks and official FOV masks | Public download, CC BY 4.0 / research use |
 | [CHASE_DB1](https://researchinnovation.kingston.ac.uk/en/datasets/chasedb1-retinal-vessel-reference-dataset-4/) | 28 | Fundus images, two vessel ground truths per image (both eyes from 14 children) | Public 2.4 MB ZIP, CC BY 4.0 |
 
 The original FIVES file is a **1,764,974,308-byte RAR** with MD5 `789c80dd5376a82063e27fa49192bac9`. The `download_fives.py` script verifies the archived bytes. FIVES consists of 600 nominal training images and 200 nominal test images, with images drawn from 573 participants. **Patient identifiers are not provided for enforcing patient-independent evaluation.** A curated copy of FIVES has reported suspicious masks and duplicate images; audit the original data independently and resolve any flags before training. Do not automatically discard data based on a heuristic.
@@ -106,6 +106,13 @@ test partition. The executed notebook and 1,800 image-level records are in
 [`provenance/`](provenance/README.md); the frozen result summary is in
 [`docs/fives_official_test_results.md`](docs/fives_official_test_results.md).
 
+The next research stage is now code-complete and frozen before evaluation.
+Strict HRF and CHASE_DB1 importers, content manifests, observer/FOV rules,
+subject-grouped CHASE uncertainty and the resumable nine-checkpoint runner are
+specified in the
+[`external-validation protocol`](docs/external_validation_protocol.md).
+External results have not yet been produced.
+
 ### Research provenance
 
 Completed Kaggle notebooks, compact run manifests, validation summaries,
@@ -134,12 +141,15 @@ python provenance/verify.py --artifacts-dir PATH/TO/DOWNLOADS --require-artifact
   decision and completed plan-locked official FIVES test.
 - Plan-locked, resumable nine-checkpoint official-test runner that refuses
   changed hashes, inference settings, seed membership or incomplete test data.
+- Strict HRF and CHASE_DB1 loaders plus a frozen, resumable external-validation
+  runner with dataset-content verification and paired-eye CHASE bootstrapping.
 - Model output with overlay visualization and JSON/CSV experiment records.
 - Separate multi-model FastAPI inference backend with bounded image uploads.
 
-### Not implemented yet (planned research phases)
+### Not completed yet (planned research phases)
 
-- CHASE_DB1 and HRF importers and external-domain evaluation; full dataset-specific ground-truth/FOV reconciliation.
+- Execute the frozen HRF and CHASE_DB1 external-domain evaluation on Kaggle and
+  independently ingest its provenance.
 - Topology-aware training loss and evaluation against naturally degraded external images.
 - Participant-level uncertainty estimates where identifiers permit and a final consolidated reproducibility report.
 

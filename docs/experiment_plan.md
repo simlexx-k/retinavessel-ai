@@ -30,8 +30,10 @@ the next experimental stage is HRF and CHASE_DB1 external validation.**
 
 ## Generalization & extension gate
 
-- [ ] Independently verify HRF and CHASE_DB1 structure, rights and mask/FOV conventions.
-- [ ] Implement dataset-specific external importers, independent observer ground-truth policy.
+- [x] Independently verify HRF and CHASE_DB1 structure, rights and mask/FOV conventions.
+- [x] Implement strict dataset-specific external importers and freeze the observer/FOV policy.
+- [x] Freeze all nine checkpoint identities, native-resolution inference settings and
+  participant-grouped CHASE_DB1 uncertainty before external evaluation.
 - [ ] Evaluate at native resolution without external-set fine-tuning.
 - [x] Implement and predeclare v3 thin-vessel, topology, severity and efficiency measures.
 - [x] Execute and independently verify the full three-model v3 validation matrix.

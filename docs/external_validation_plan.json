@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "frozen_on": "2026-12-14",
+  "checkpoint_plan": "docs/fives_official_test_plan.json",
+  "checkpoint_plan_sha256": "41c4531bf15d98fc6f5efe9f6b6adda5004594e3646c55d26904a8af7a9dbc46",
+  "selected_configuration": "lite_robust",
+  "individual_seed_selected": false,
+  "evaluate_all_nine_checkpoints": true,
+  "datasets": [
+    {
+      "id": "hrf",
+      "name": "High-Resolution Fundus segmentation dataset",
+      "source_page": "https://www5.cs.fau.de/indexbbb3.html?L=&id=1531&type=98",
+      "source_archive": "https://www5.cs.fau.de/fileadmin/research/datasets/fundus-images/all.zip",
+      "archive_filename": "all.zip",
+      "archive_bytes": 76317613,
+      "archive_sha256": "a914d02cda161b7f33f25d0397c276d50e9a6cbc705e9b364a54f0adafed57e4",
+      "sample_count": 45,
+      "subject_count": null,
+      "input_file_count": 135,
+      "input_bytes": 111301836,
+      "content_manifest_sha256": "b8e67e29b8d62a6855d44483ceacd43d8d9337faae96b625977c81020eab55ac",
+      "primary_annotation": "manual1",
+      "secondary_annotation": null,
+      "fov_policy": "published_mask",
+      "bootstrap_unit": "image",
+      "groups": {
+        "healthy": 15,
+        "diabetic_retinopathy": 15,
+        "glaucoma": 15
+      }
+    },
+    {
+      "id": "chase_db1",
+      "name": "CHASE_DB1 retinal vessel reference dataset",
+      "source_page": "https://researchinnovation.kingston.ac.uk/en/datasets/chasedb1-retinal-vessel-reference-dataset-4/",
+      "source_archive": "https://researchinnovation.kingston.ac.uk/files/40659508/CHASEDB1.zip",
+      "archive_filename": "CHASEDB1.zip",
+      "reference_mirror": "https://github.com/playyalp1/CHASE_DB1",
+      "reference_mirror_archive_sha256": "bb750b73633492d700e56d91578ee3cdb7e4dbd08279e7465583e9efd26790b6",
+      "sample_count": 28,
+      "subject_count": 14,
+      "input_file_count": 84,
+      "input_bytes": 2626768,
+      "content_manifest_sha256": "9a9d2bd19fab4171457c57ea20f1a6a86f80b816362102ba26da6a2084add3f3",
+      "primary_annotation": "1stHO",
+      "secondary_annotation": "2ndHO",
+      "fov_policy": "image_derived_threshold_10",
+      "bootstrap_unit": "subject",
+      "groups": {
+        "children": 28
+      }
+    }
+  ],
+  "inference": {
+    "tile": 384,
+    "overlap": 64,
+    "threshold": 0.5,
+    "warmup_runs": 2,
+    "resize": false,
+    "fine_tune": false,
+    "postprocess": false
+  },
+  "uncertainty": {
+    "bootstrap_repetitions": 2000,
+    "bootstrap_seed": 2026
+  },
+  "topology": {
+    "enabled": true,
+    "thin_centerline_max_radius_pixels": 2.0,
+    "prediction_tolerance_pixels": 1
+  },
+  "reporting": {
+    "primary_reference_only_for_model_ranking": true,
+    "chase_second_observer_sensitivity_analysis": true,
+    "cross_dataset_pooled_score": false,
+    "official_test_or_external_results_may_change_frozen_model": false
+  }
+}

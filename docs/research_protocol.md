@@ -47,7 +47,11 @@ To design, benchmark and evaluate a resource-efficient retinal vessel segmentati
 3. Exclude only audited unusable empty labels and later exact-pixel training duplicates according to the pre-model policy in `data_adjudication.md`. Split the remaining official training portion by image, disease and coarse official quality class (fixed seed), with explicit warning that FIVES lacks public patient identifiers for enforcing subject-disjoint splits. A more defensible participant-grouped split is preferable if metadata become available.
 4. Patch sampling uses native-resolution crops for training to protect thin vessels. Full-image reconstruction uses fixed tiled inference with overlap. Avoid resizing original 2048² images to 224² for reported primary results.
 5. Fit augmentation and tune models on the training partition; select hyperparameters and decision threshold on validation only. Evaluate the official test **once after freezing decisions**, unless data audit requires leakage correction, which must be documented as a protocol amendment.
-6. Evaluate external sets without tuning or fine-tuning. CHASE_DB1 has correlated images from two eyes of each child; use child-grouped uncertainty estimates where appropriate.
+6. Evaluate external sets without tuning or fine-tuning under the frozen
+   `docs/external_validation_plan.json`. Use HRF `manual1` with its published
+   FOV masks. Use CHASE_DB1 `1stHO` as the primary reference, `2ndHO` as a
+   sensitivity analysis and child-grouped uncertainty so paired eyes remain
+   together.
 
 ## Experiment matrix (complete in this order)
 
