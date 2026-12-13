@@ -47,12 +47,15 @@ export function SegmentationWorkspace() {
     queryFn: () => fetchJson<ModelsResponse>("/api/models"),
   });
 
-  useEffect(() => {
-    if (!modelId && modelsQuery.data?.default_model) setModelId(modelsQuery.data.default_model);
-  }, [modelId, modelsQuery.data]);
-
   useEffect(() => () => { if (sourceUrl) URL.revokeObjectURL(sourceUrl); }, [sourceUrl]);
   useEffect(() => () => { if (resultUrl) URL.revokeObjectURL(resultUrl); }, [resultUrl]);
+
+  const effectiveModelId = useMemo(() => {
+    const models = modelsQuery.data?.models ?? [];
+    return models.some((model) => model.id === modelId)
+      ? modelId
+      : modelsQuery.data?.default_model ?? "";
+  }, [modelId, modelsQuery.data]);
 
   const inference = useMutation({
     mutationFn: runInference,
@@ -74,8 +77,8 @@ export function SegmentationWorkspace() {
   });
 
   const selectedModel = useMemo(
-    () => modelsQuery.data?.models.find((model) => model.id === modelId) ?? null,
-    [modelId, modelsQuery.data],
+    () => modelsQuery.data?.models.find((model) => model.id === effectiveModelId) ?? null,
+    [effectiveModelId, modelsQuery.data],
   );
   const serviceReady = healthQuery.data?.status === "ready";
   const serviceError = healthQuery.error || modelsQuery.error;
@@ -92,7 +95,7 @@ export function SegmentationWorkspace() {
   }
 
   function submit() {
-    if (!file || !modelId) {
+    if (!file || !effectiveModelId) {
       setLocalError("Select a fundus image and model first.");
       return;
     }
@@ -100,7 +103,7 @@ export function SegmentationWorkspace() {
     setResultUrl(null);
     setResultMode(null);
     setMetadata(null);
-    inference.mutate({ file, modelId, outputMode, threshold, overlayAlpha });
+    inference.mutate({ file, modelId: effectiveModelId, outputMode, threshold, overlayAlpha });
   }
 
   return (
@@ -112,7 +115,7 @@ export function SegmentationWorkspace() {
             <AnalysisControls
               file={file}
               models={modelsQuery.data}
-              modelId={modelId}
+              modelId={effectiveModelId}
               outputMode={outputMode}
               threshold={threshold}
               overlayAlpha={overlayAlpha}
@@ -129,6 +132,7 @@ export function SegmentationWorkspace() {
           </motion.div>
           <motion.div className="viewer-column" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.05 }}>
             <InferenceViewer
+              key={`${sourceUrl ?? "empty"}:${resultUrl ?? "none"}`}
               sourceUrl={sourceUrl}
               resultUrl={resultUrl}
               sourceName={file?.name ?? null}

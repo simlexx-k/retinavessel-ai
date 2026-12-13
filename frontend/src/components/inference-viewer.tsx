@@ -15,7 +15,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { ReactCompareSlider, ReactCompareSliderHandle, ReactCompareSliderImage } from "react-compare-slider";
 import { Tabs, Tooltip } from "radix-ui";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { RetinaMark } from "@/components/retina-mark";
 import type { OutputMode } from "@/components/analysis-controls";
@@ -34,13 +34,8 @@ type InferenceViewerProps = {
 };
 
 export function InferenceViewer(props: InferenceViewerProps) {
-  const [view, setView] = useState<ViewerMode>("source");
+  const [view, setView] = useState<ViewerMode>(props.resultUrl ? "compare" : "source");
   const [zoom, setZoom] = useState(1);
-
-  useEffect(() => {
-    setView(props.resultUrl ? "compare" : "source");
-    setZoom(1);
-  }, [props.resultUrl, props.sourceUrl]);
 
   const resultLabel = props.resultMode === "mask" ? "Binary mask" : "Vessel overlay";
   const downloadName = `${stripExtension(props.sourceName || "retina")}_${props.resultMode || "segmentation"}.png`;
