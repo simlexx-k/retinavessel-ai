@@ -10,7 +10,9 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Pt
+from docx.shared import Inches, Pt
+
+from generate_thesis_figures import generate_figures
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -583,6 +585,21 @@ def set_after(doc: Document, heading: str, text: str) -> None:
     paragraph_after(doc, heading).text = text.strip()
 
 
+def insert_figure_after(doc: Document, anchor, image: Path, caption: str):
+    """Insert an embedded figure and caption after an existing paragraph."""
+    picture = doc.add_paragraph()
+    picture.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    picture.add_run().add_picture(str(image), width=Inches(6.2))
+    caption_paragraph = doc.add_paragraph()
+    caption_run = caption_paragraph.add_run(caption)
+    caption_run.italic = True
+    caption_run.font.size = Pt(10)
+    caption_paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    anchor._p.addnext(picture._p)
+    picture._p.addnext(caption_paragraph._p)
+    return caption_paragraph
+
+
 def set_list_items(doc: Document, start_text: str, values: list[str]) -> None:
     start = next(i for i, p in enumerate(doc.paragraphs) if p.text.strip() == start_text)
     candidates = [p for p in doc.paragraphs[start + 1 :] if p.style.name == "List Paragraph"]
@@ -752,6 +769,7 @@ def proposal() -> None:
 
 
 def thesis() -> None:
+    figures = generate_figures()
     doc = Document(TEMPLATES / "SST Thesis Project Template - Bachelors.docx")
     replace_exact(doc, "[INSERT THESIS / PROJECT TITLE IN UPPERCASE]", TITLE.upper())
     replace_exact(doc, "[CANDIDATE FULL NAME]", CANDIDATE.upper())
@@ -774,7 +792,7 @@ def thesis() -> None:
     replace_exact(doc, "[List 4–6 keywords separated by commas]", "retinal vessel segmentation, U-Net, lightweight deep learning, image quality, topology, reproducibility")
     set_after(doc, "TABLE OF CONTENTS", "[Update this automatic table in Microsoft Word after final pagination.]")
     set_after(doc, "List of Tables", "Development-validation comparison; official FIVES across-seed configuration results; official FIVES disease-group results; HRF and CHASE_DB1 external-validation results; CHASE_DB1 observer sensitivity analysis.")
-    set_after(doc, "List of Figures", "Conceptual framework; system architecture; representative segmentation overlays; robustness and external-validation plots.")
+    set_after(doc, "List of Figures", "Figure 1: Across-seed Dice under frozen inference across FIVES, HRF and CHASE_DB1\nFigure 2: External clDice and thin-centreline recall on HRF and CHASE_DB1")
     set_after(doc, "List of Abbreviations and Acronyms", "API – Application Programming Interface\nCNN – Convolutional Neural Network\nFIVES – Fundus Image Vessel Segmentation dataset\nFOV – Field of View\nGPU – Graphics Processing Unit\nHRF – High-Resolution Fundus dataset\nIoU – Intersection over Union")
     set_after(doc, "List of Appendices", "Appendix A: Frozen experiment plan and instruments\nAppendix B: Code and provenance records\nAppendix C: Turnitin similarity report")
     fill_common_chapters(doc, proposal=False)
@@ -831,6 +849,22 @@ def thesis() -> None:
     remaining_discussions = [p for p in doc.paragraphs if p.text.strip() == "[[Discuss findings]]"]
     if remaining_discussions:
         remaining_discussions[0].text = "The official test preserved the development-stage configuration ranking and showed markedly lower seed variability for robust lightweight U-Net. Its 0.8110 mean Dice was below its 0.8466 development-validation mean, illustrating the optimism that can remain even with a frozen split. External Dice fell again for all configurations. Robust lightweight U-Net led HRF Dice and CHASE_DB1 topology and sensitivity, but standard U-Net narrowly led CHASE_DB1 Dice. This mixed transfer result aligns with domain-shift theory and shows why within-dataset leadership should not be converted into a universal superiority claim. Human-observer disagreement further demonstrates that annotation policy affects the apparent benchmark score."
+
+    figure_anchor = paragraph_after(
+        doc, "4.6.3 Official FIVES test and external-validation findings"
+    )
+    figure_anchor = insert_figure_after(
+        doc,
+        figure_anchor,
+        figures["cross_dataset_dice"],
+        "Figure 1: Across-seed mean Dice and 95% cluster-bootstrap intervals under frozen inference.",
+    )
+    insert_figure_after(
+        doc,
+        figure_anchor,
+        figures["external_topology"],
+        "Figure 2: External clDice and thin-centreline recall across the three configurations.",
+    )
 
     set_after(doc, "5.1 Introduction", "This chapter synthesises the verified FIVES development, official-test and HRF/CHASE_DB1 external-validation evidence, then presents conclusions, recommendations and the study contribution within its research-only boundary.")
     replace_starts(doc, "[Summarise the key findings for each objective", "The summaries below align the completed evidence with the four study objectives.")
