@@ -17,3 +17,9 @@ frontend/*.tsbuildinfo
 *.pth
 *.pt
 *.rar
+
+# Local university templates, populated academic drafts and personal metadata.
+documents/coursework/templates/
+documents/coursework/drafts/
+documents/coursework/project_particulars.json
+documents/coursework/project_particulars.md

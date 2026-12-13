@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "official_test_evaluated": true,
+  "code_commit": "99920ac4cdddf039e0b70b3d7477f361084a45fb",
+  "plan_sha256": "41c4531bf15d98fc6f5efe9f6b6adda5004594e3646c55d26904a8af7a9dbc46",
+  "files": [
+    {
+      "path": "environment/nvidia-smi.csv",
+      "bytes": 105,
+      "sha256": "03314d3a33e17fdb758d521c5acefc42e601128910466e8b993b2456ab70511e"
+    },
+    {
+      "path": "environment/pip-freeze.txt",
+      "bytes": 18093,
+      "sha256": "fea4000ac6be1112c6c048b9e322308b513b318fc45bfd323b2a5eeddeb7fc2c"
+    },
+    {
+      "path": "official_test_checkpoint_summary.csv",
+      "bytes": 8166,
+      "sha256": "bf6fb002dffa7ab63be82203d71c82e7de93008df55a1df83e2866ff91b40645"
+    },
+    {
+      "path": "official_test_configuration_summary.csv",
+      "bytes": 3084,
+      "sha256": "7ae5eb302a1724d9c4c88508af8a22a7cf62575b62821740c0ba8c16dd37ee8c"
+    },
+    {
+      "path": "official_test_disease_summary.csv",
+      "bytes": 6814,
+      "sha256": "79252594c9096583286ce8f7b401b80b1c3d7acfa9b5af10b11cd176229f9194"
+    },
+    {
+      "path": "official_test_per_image.csv",
+      "bytes": 592363,
+      "sha256": "09340d160f929b569510f1019296256dedbbede9951f0f869c48aadd9e1bf13e"
+    },
+    {
+      "path": "official_test_report.json",
+      "bytes": 32672,
+      "sha256": "4d9a02aac17d3fe91eb3b33c387ca1b3458c34002582a199c1eca9b69731f780"
+    },
+    {
+      "path": "official_test_state.json",
+      "bytes": 442,
+      "sha256": "0580ef25920062501b5d8008c9edacf371d3d89ccc6c9e04827ce0f1055d3a45"
+    },
+    {
+      "path": "preflight.json",
+      "bytes": 1282,
+      "sha256": "e421f7d46b5cbb27e58de9c82c9bc5a4d13639274996549a445a84f27e54da46"
+    }
+  ]
+}

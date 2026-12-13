@@ -1,6 +1,7 @@
 # Frozen model and final evaluation policy
 
-Status: **frozen on 2026-11-17 before opening official FIVES test pixels.**
+Status: **frozen on 2026-11-17 before opening official FIVES test pixels;
+executed unchanged in V6 on 13 December 2026 UTC.**
 
 This decision follows the predeclared three-seed protocol in
 `v4_multiseed_protocol.md`. Seeds 7, 42 and 123 completed the same frozen
@@ -56,11 +57,12 @@ The complete numeric evidence and aggregation method are in
 mean within-image paired difference because both models were evaluated on the
 same 89 images; the across-seed summaries use the three within-seed effects.
 
-## One-time official FIVES test policy
+## One-time official FIVES test execution
 
-The official 200-image FIVES test partition remains sealed at this freeze
-point. It will be evaluated once in a separately versioned, commit-pinned
-script or notebook under the following immutable policy:
+The official 200-image FIVES test partition was opened once in the separately
+versioned, commit-pinned V6 notebook under the following immutable policy. All
+nine checkpoints completed, producing 1,800 image-level records with no
+post-test changes to the selected configuration or inference settings.
 
 The machine-readable version of this policy, including every archive and
 checkpoint hash, is [`fives_official_test_plan.json`](fives_official_test_plan.json).
@@ -82,6 +84,11 @@ checkpoint hash, is [`fives_official_test_plan.json`](fives_official_test_plan.j
    `provenance/`.
 8. Do not revise architecture, augmentation, threshold, stopping policy or the
    selected configuration after observing official-test results.
+
+The robust lightweight configuration remained the selected configuration. Its
+official-test mean Dice across seeds was 0.8110 ± 0.0039, compared with 0.7828
+± 0.0149 for clean Lite U-Net and 0.7677 ± 0.0177 for standard U-Net. Full
+results are in [`fives_official_test_results.md`](fives_official_test_results.md).
 
 External HRF and CHASE_DB1 validation will use the same frozen checkpoints and
 inference policy. External results may characterize generalization but cannot

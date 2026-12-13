@@ -100,10 +100,11 @@ configuration without selecting an individual seed. See the
 [`frozen model policy`](docs/frozen_model_policy.md) for the evidence and the
 predeclared one-time official-test procedure.
 
-The commit-pinned `retinavessel-ai-v6-official-test.ipynb` implements that
-procedure and is ready for Kaggle but has not yet been executed. See the
-[`Kaggle V6 run guide`](docs/kaggle_official_test_run.md) before crossing the
-official-test boundary.
+The commit-pinned `retinavessel-ai-v6-official-test.ipynb` completed the single
+predeclared evaluation of all nine checkpoints on the 200-image official FIVES
+test partition. The executed notebook and 1,800 image-level records are in
+[`provenance/`](provenance/README.md); the frozen result summary is in
+[`docs/fives_official_test_results.md`](docs/fives_official_test_results.md).
 
 ### Research provenance
 
@@ -121,7 +122,7 @@ python provenance/verify.py --artifacts-dir PATH/TO/DOWNLOADS --require-artifact
 - Verified download of the **original** FIVES release using MD5.
 - Integrity audit: paired images/masks, pixel-duplicate groups, cross-split duplicates, duplicate images with conflicting masks, empty/full masks, suspicious foreground fractions.
 - Dependency-free parser for the official FIVES quality workbook.
-- Frozen disease/quality-stratified, duplicate-aware training/validation split; official test remains untouched.
+- Frozen disease/quality-stratified, duplicate-aware training/validation split and a completed one-time official test.
 - Patch-based, native-resolution training with no downsampling of full image to 224/512.
 - Standard U-Net vs depthwise-separable lightweight U-Net with BCE + soft Dice loss.
 - Optional synthetic blur/low contrast/brightness/noise **on training images only**.
@@ -130,7 +131,7 @@ python provenance/verify.py --artifacts-dir PATH/TO/DOWNLOADS --require-artifact
 - Deterministic validation-only quality stress tests, thin-centerline recall,
   skeleton fragmentation, paired degradation drops and image-level bootstrap intervals.
 - Reproducible three-seed aggregation with a frozen architecture, augmentation
-  decision and final-test policy; official FIVES test remains sealed.
+  decision and completed plan-locked official FIVES test.
 - Plan-locked, resumable nine-checkpoint official-test runner that refuses
   changed hashes, inference settings, seed membership or incomplete test data.
 - Model output with overlay visualization and JSON/CSV experiment records.
@@ -139,8 +140,8 @@ python provenance/verify.py --artifacts-dir PATH/TO/DOWNLOADS --require-artifact
 ### Not implemented yet (planned research phases)
 
 - CHASE_DB1 and HRF importers and external-domain evaluation; full dataset-specific ground-truth/FOV reconciliation.
-- True thin-vessel centerline recall, topology-aware training loss and carefully pre-registered severe-degradation tests.
-- Statistical bootstrap CIs across images/patients where identifiers permit, multiple training seeds, reproducibility report, dashboard.
+- Topology-aware training loss and evaluation against naturally degraded external images.
+- Participant-level uncertainty estimates where identifiers permit and a final consolidated reproducibility report.
 
 ## Research cautions
 

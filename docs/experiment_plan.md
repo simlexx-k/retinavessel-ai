@@ -1,10 +1,10 @@
 # Experiment notebook / decisions log
 
-Status updated 2026-11-17: **the three predeclared seeds and complete
+Status updated 2026-12-14: **the three predeclared seeds and complete
 validation-only matrices are verified and aggregated. The degradation-trained
-Lite U-Net configuration and final analysis policy are frozen. The official
-FIVES test remains untouched; the commit-pinned V6 one-time evaluation is the
-active stage.**
+Lite U-Net configuration and final analysis policy were frozen before the
+official FIVES test. The commit-pinned V6 one-time evaluation is complete and
+the next experimental stage is HRF and CHASE_DB1 external validation.**
 
 ## Data audit gate
 
@@ -24,7 +24,7 @@ active stage.**
 - [x] Train lite U-Net with quality augmentation under matched settings.
 - [x] Compare preliminary fixed-budget validation trends.
 - [x] Repeat under the declared 30-epoch maximum / patience-5 policy.
-- [ ] Run full untouched primary test once, with declared threshold and FOV method.
+- [x] Run full untouched primary test once, with declared threshold and FOV method.
 - [x] Include clDice and parameter count in summary tables.
 - [ ] Save examples of genuine successes and failures.
 
@@ -40,15 +40,15 @@ active stage.**
 - [x] Build a separate multi-model FastAPI inference backend with bounded uploads.
 - [x] Build a separate Next.js upload/overlay frontend with a server-side API proxy.
 - [x] Connect the leading development candidate to the backend with verified provenance.
-- [ ] Connect the frozen winning checkpoint and build the upload/overlay frontend.
+- [x] Retain the pre-aggregation seed-42 robust checkpoint as the application demonstration checkpoint without presenting it as a test-selected seed.
 
 ## Results templates
 
 | Model | Seed | Test dataset | Mean Dice | Mean clDice | Vessel sensitivity | Parameters | Seconds/image |
 |---|---:|---|---:|---:|---:|---:|---:|
-| Standard U-Net | 42 | FIVES | Pending | Pending | Pending | Pending | Pending |
-| Lite U-Net | 42 | FIVES | Pending | Pending | Pending | Pending | Pending |
-| Lite U-Net + degradation | 42 | FIVES | Pending | Pending | Pending | Pending | Pending |
+| Standard U-Net | Across 7/42/123 | FIVES official test | 0.7677 ± 0.0177 | 0.7733 ± 0.0220 | 0.7043 ± 0.0263 | 1,964,097 | 0.8553 |
+| Lite U-Net | Across 7/42/123 | FIVES official test | 0.7828 ± 0.0149 | 0.7917 ± 0.0162 | 0.7380 ± 0.0272 | 236,156 | 0.4565 |
+| Lite U-Net + degradation | Across 7/42/123 | FIVES official test | **0.8110 ± 0.0039** | **0.8194 ± 0.0057** | **0.7706 ± 0.0041** | 236,156 | **0.4561** |
 
 **Never enter invented benchmark scores or classify the pipeline as clinically validated.**
 

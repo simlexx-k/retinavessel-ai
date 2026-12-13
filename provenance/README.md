@@ -10,6 +10,8 @@ SHA-256 and expected contents in `manifest.json`.
 - `notebooks/executed/`: immutable Kaggle notebooks with cell outputs.
 - `runs/<seed>/`: exact training manifests and compact validation tables
   extracted from the verified run archives.
+- `official_test/`: the complete compact V6 result ledger, including 1,800
+  image-level rows, summaries, environment records and internal checksums.
 - `manifest.json`: machine-readable notebook, dataset, run, checkpoint and
   external-artifact identities.
 - `artifact-checksums.sha256`: conventional checksums for the external ZIPs.
@@ -20,8 +22,8 @@ save operation replaced the root V5 file with the byte-exact executed download.
 The manifest records that file as `original_path`; normalized archival copies
 of completed V1–V5 notebooks live under `notebooks/executed/`. The deterministic
 three-seed aggregation inputs, outputs and script are under `aggregation/` and
-`aggregate.py`. The root V6 notebook is the planned, not-yet-executed official
-test stage; its checksum is recorded under `planned_notebooks` in the manifest.
+`aggregate.py`. The root V6 notebook is the frozen source template. Its executed
+counterpart and the completed official-test records are now archived here.
 
 ## Verify
 
@@ -51,6 +53,7 @@ python provenance/verify.py \
    `manifest.json`, then update `artifact-checksums.sha256`.
 6. Run `verify.py` and the repository test suite before committing.
 
-The official FIVES test partition remains sealed. Provenance records must not
-claim official-test evaluation until the multi-seed decision has been frozen
-and the single predeclared final-test stage is executed.
+The official FIVES test was opened exactly once in V6 after the multi-seed
+decision and analysis policy were frozen. The ledger records all nine planned
+checkpoints, 200 images per checkpoint and 1,800 image-level rows. These results
+must not be used to revise the frozen model, threshold or inference policy.

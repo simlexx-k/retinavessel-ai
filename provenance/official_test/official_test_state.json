@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "official_test_evaluated": true,
+  "plan_sha256": "41c4531bf15d98fc6f5efe9f6b6adda5004594e3646c55d26904a8af7a9dbc46",
+  "completed_model_ids": [
+    "lite_robust_seed123",
+    "lite_robust_seed42",
+    "lite_robust_seed7",
+    "lite_unet_seed123",
+    "lite_unet_seed42",
+    "lite_unet_seed7",
+    "unet_seed123",
+    "unet_seed42",
+    "unet_seed7"
+  ],
+  "completed_record_count": 1800
+}

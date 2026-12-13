@@ -9,19 +9,23 @@ ROOT = Path(__file__).resolve().parents[1]
 PROVENANCE = ROOT / "provenance"
 
 
-def test_all_predeclared_runs_are_recorded_without_official_test_access():
+def test_predeclared_official_test_is_recorded_as_completed_once():
     manifest = json.loads((PROVENANCE / "manifest.json").read_text())
 
-    assert manifest["dataset"]["official_test_evaluated"] is False
-    assert manifest["planned_notebooks"] == [{
-        "path": "retinavessel-ai-v6-official-test.ipynb",
-        "role": "one-time nine-checkpoint official FIVES test evaluation",
-        "sha256": "4bbc974fc22a6d638bae9296c5ea7c38ad24104c60d11a424eff3c3d2aae5ebd",
-        "pinned_code_commit": "99920ac4cdddf039e0b70b3d7477f361084a45fb",
-        "official_test_evaluated": False,
-    }]
+    assert manifest["dataset"]["official_test_evaluated"] is True
+    assert manifest["planned_notebooks"] == []
     assert {run["seed"] for run in manifest["external_artifacts"] if "seed" in run} == {7, 42, 123}
-    assert all(run["official_test_evaluated"] is False for run in manifest["external_artifacts"])
+    official_runs = [
+        run for run in manifest["external_artifacts"]
+        if run["official_test_evaluated"] is True
+    ]
+    assert len(official_runs) == 1
+    assert official_runs[0]["bytes"] == 209991
+    assert official_runs[0]["checkpoint_count"] == 9
+    assert official_runs[0]["official_test_image_count"] == 200
+    assert official_runs[0]["per_image_row_count"] == 1800
+    assert official_runs[0]["run_id"] == "official-fives-test-v6"
+    assert official_runs[0]["status"] == "complete"
     assert len(manifest["checkpoints"]) == 9
 
     seed123 = next(
@@ -31,6 +35,15 @@ def test_all_predeclared_runs_are_recorded_without_official_test_access():
     )
     assert seed123["original_path"] == "retinavessel-ai-v5-seed123.ipynb"
     assert "source_template" not in seed123
+
+    v6 = next(
+        notebook
+        for notebook in manifest["executed_notebooks"]
+        if notebook["path"].endswith("retinavessel-ai-v6-official-test.ipynb")
+    )
+    assert v6["official_test_evaluated"] is True
+    assert v6["completed_record_count"] == 1800
+    assert v6["extra_diagnostic_cells"] == 1
 
 
 def test_frozen_multiseed_decision_matches_aggregation():
@@ -67,3 +80,30 @@ def test_frozen_multiseed_decision_matches_aggregation():
         assert float(row["dice_difference_across_seed_mean"]) > 0
         assert float(row["cldice_difference_across_seed_mean"]) > 0
         assert float(row["thin_centerline_recall_difference_across_seed_mean"]) > 0
+
+
+def test_official_test_results_match_frozen_v6_record():
+    official = PROVENANCE / "official_test"
+    state = json.loads((official / "official_test_state.json").read_text())
+    assert state["status"] == "complete"
+    assert state["official_test_evaluated"] is True
+    assert state["completed_record_count"] == 1800
+    assert len(state["completed_model_ids"]) == 9
+
+    rows = list(csv.DictReader(
+        (official / "official_test_configuration_summary.csv").open()
+    ))
+    assert len(rows) == 3
+    by_configuration = {row["configuration"]: row for row in rows}
+    assert float(by_configuration["lite_robust"]["mean_dice_across_seeds"]) == pytest.approx(
+        0.8109913370277253
+    )
+    assert float(by_configuration["lite_robust"]["mean_cldice_across_seeds"]) == pytest.approx(
+        0.8193556889484044
+    )
+    assert float(
+        by_configuration["lite_robust"]["mean_thin_centerline_recall_across_seeds"]
+    ) == pytest.approx(0.3240550696354108)
+    assert float(by_configuration["lite_robust"]["dice_across_seed_sample_sd"]) < float(
+        by_configuration["lite_unet"]["dice_across_seed_sample_sd"]
+    )

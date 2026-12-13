@@ -27,8 +27,8 @@ def main() -> int:
     manifest = json.loads(MANIFEST_PATH.read_text())
     failures: list[str] = []
 
-    if manifest["dataset"]["official_test_evaluated"] is not False:
-        failures.append("manifest no longer records the official test as sealed")
+    if manifest["dataset"]["official_test_evaluated"] is not True:
+        failures.append("manifest does not record the completed official test")
 
     for record in manifest["executed_notebooks"]:
         path = ROOT / record["path"]
@@ -55,6 +55,29 @@ def main() -> int:
             source = ROOT / record["source_template"]
             if not source.is_file() or digest(source) != record["source_template_sha256"]:
                 failures.append(f"source template mismatch: {record['source_template']}")
+            elif "extra_diagnostic_cells" in record:
+                template = json.loads(source.read_text())
+
+                def cell_identity(cell: dict) -> tuple[str, str]:
+                    value = cell.get("source", "")
+                    text = "".join(value) if isinstance(value, list) else value
+                    return cell["cell_type"], text
+
+                expected_cells = [cell_identity(cell) for cell in template["cells"]]
+                executed_cells = [cell_identity(cell) for cell in notebook["cells"]]
+                position = 0
+                for expected_cell in expected_cells:
+                    while position < len(executed_cells) and executed_cells[position] != expected_cell:
+                        position += 1
+                    if position == len(executed_cells):
+                        failures.append(
+                            f"executed notebook does not preserve template cells: {record['path']}"
+                        )
+                        break
+                    position += 1
+                extra_cells = len(executed_cells) - len(expected_cells)
+                if extra_cells != record["extra_diagnostic_cells"]:
+                    failures.append(f"unexpected extra-cell count: {record['path']}")
         if "original_path" in record:
             original = ROOT / record["original_path"]
             if not original.is_file() or digest(original) != record["original_sha256"]:
@@ -75,9 +98,14 @@ def main() -> int:
         else:
             print(f"OK material {record['path']}")
 
+    official_test_artifacts = [
+        record for record in manifest["external_artifacts"]
+        if record["official_test_evaluated"] is True
+    ]
+    if len(official_test_artifacts) != 1:
+        failures.append("expected exactly one completed official-test artifact")
+
     for record in manifest["external_artifacts"]:
-        if record["official_test_evaluated"] is not False:
-            failures.append(f"official-test boundary violated: {record['run_id']}")
         path = args.artifacts_dir / record["filename"] if args.artifacts_dir else None
         if path is None or not path.is_file():
             message = f"external artifact unavailable: {record['filename']}"

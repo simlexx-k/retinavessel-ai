@@ -1,0 +1,18 @@
+{
+  "candidate": "[CANDIDATE FULL NAME]",
+  "registration": "[REGISTRATION NUMBER]",
+  "university": "[UNIVERSITY]",
+  "school": "[SCHOOL]",
+  "department": "[DEPARTMENT]",
+  "programme": "[PROGRAMME]",
+  "course": "[COURSE CODE AND TITLE]",
+  "supervisor": "[SUPERVISOR FULL NAME]",
+  "supervisor_title": "[SUPERVISOR ACADEMIC TITLE]",
+  "academic_year": "[ACADEMIC YEAR]",
+  "proposal_submission_date": "[PROPOSAL SUBMISSION DATE]",
+  "thesis_submission_date": "[FINAL THESIS SUBMISSION DATE]",
+  "thesis_submission_month_year": "[FINAL THESIS SUBMISSION MONTH/YEAR]",
+  "oral_defence_date": "[ORAL DEFENCE DATE]",
+  "dedication": "[PERSONAL DEDICATION]",
+  "acknowledgements": "[PERSONAL ACKNOWLEDGEMENTS]"
+}
