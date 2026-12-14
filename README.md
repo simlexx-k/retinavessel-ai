@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/simlexx-k/retinavessel-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/simlexx-k/retinavessel-ai/actions/workflows/ci.yml)
 
+Current frozen research release: [`v1.0.0`](https://github.com/simlexx-k/retinavessel-ai/releases/tag/v1.0.0). See the [release notes](docs/releases/v1.0.0.md) and [model card](docs/model_card_v1.0.0.md).
+
 **Research title:** Robust and Computationally Efficient Retinal Blood Vessel Segmentation Using Deep Learning Under Variable Fundus Image Quality
 
 A reproducible, **research-only** BSc Data Science project starter. It performs binary retinal-vessel segmentation on fundus photography, using publicly released images with expert vessel masks. It is **not a diagnostic or medical device**.

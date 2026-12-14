@@ -6,6 +6,7 @@ __pycache__/
 .venv-backend/
 data/
 outputs/
+dist/
 checkpoints/
 backend/model_registry.json
 /models/

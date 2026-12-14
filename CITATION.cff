@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: >-
+  If you use RetinaVessel AI in research, please cite this software and the
+  original dataset publications listed in the repository documentation.
+title: RetinaVessel AI
+type: software
+version: 1.0.0
+date-released: 2026-12-14
+authors:
+  - family-names: Kosgei
+    given-names: Simon Kiptoo
+repository-code: https://github.com/simlexx-k/retinavessel-ai
+url: https://github.com/simlexx-k/retinavessel-ai/releases/tag/v1.0.0
+abstract: >-
+  A research-only system for robust and computationally efficient retinal
+  blood-vessel segmentation under variable fundus image quality. It includes
+  reproducible training and evaluation code, a FastAPI inference service, a
+  Next.js visualization interface, and frozen multi-dataset evidence.
+keywords:
+  - retinal vessel segmentation
+  - fundus photography
+  - deep learning
+  - U-Net
+  - computer vision

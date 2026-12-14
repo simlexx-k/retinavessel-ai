@@ -238,6 +238,7 @@
     {"path": "provenance/external_validation/external_state.json", "sha256": "6905e6a6224450d50e23ff34c47337b8e11de74a92eafe187cdcb759f2d736ec"},
     {"path": "provenance/external_validation/preflight.json", "sha256": "2c48c7cf3ed6d2bea7449e59f2dfb22a71f13294cbc14000cfee575c8183b160"},
     {"path": "provenance/qualitative_examples/selection_manifest.json", "sha256": "4eecf2931223488a8203624038498dc99c8749a8dc1bf2c50c6724397733efd6"},
-    {"path": "provenance/application/stack_acceptance.json", "sha256": "82ab11787394739d64528765264662c46da9655e2f0d39303f1a0b7632daf3b4"}
+    {"path": "provenance/application/stack_acceptance.json", "sha256": "82ab11787394739d64528765264662c46da9655e2f0d39303f1a0b7632daf3b4"},
+    {"path": "provenance/releases/v1.0.0.json", "sha256": "68aacf5ba3c67661f706867078bd068f86f46c130b956ad8885e57d327ac1a6c"}
   ]
 }
