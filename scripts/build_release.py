@@ -81,6 +81,9 @@ def build(args) -> list[Path]:
     evidence_paths = tracked_files("provenance") + tracked_files("docs")
     evidence_paths.extend([
         ROOT / "CITATION.cff",
+        ROOT / "LICENSE",
+        ROOT / "LICENSE-DOCUMENTATION",
+        ROOT / "NOTICE",
         ROOT / "README.md",
         ROOT / "splits" / "fives_seed42.json",
     ])
@@ -88,6 +91,21 @@ def build(args) -> list[Path]:
     write_deterministic_zip(evidence_output, evidence_paths)
 
     assets = [model_output, sidecar_output, evidence_output]
+    for name in release_manifest.get("license_assets", []):
+        source = ROOT / name
+        if Path(name).name != name or not source.is_file():
+            raise ValueError(f"Invalid or missing licence asset: {name}")
+        destination = output_dir / name
+        shutil.copy2(source, destination)
+        assets.append(destination)
+
+    expected_assets = set(release_manifest["planned_assets"])
+    actual_assets = {path.name for path in assets} | {"SHA256SUMS.txt"}
+    if actual_assets != expected_assets:
+        raise ValueError(
+            "Built asset set does not match release manifest: "
+            f"expected {sorted(expected_assets)}, got {sorted(actual_assets)}"
+        )
     checksum_output = output_dir / "SHA256SUMS.txt"
     checksum_output.write_text(
         "".join(f"{sha256(path)}  {path.name}\n" for path in assets),

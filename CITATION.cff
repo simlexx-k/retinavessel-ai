@@ -4,13 +4,14 @@ message: >-
   original dataset publications listed in the repository documentation.
 title: RetinaVessel AI
 type: software
-version: 1.0.0
+version: 1.0.1
 date-released: 2026-12-14
 authors:
   - family-names: Kosgei
     given-names: Simon Kiptoo
 repository-code: https://github.com/simlexx-k/retinavessel-ai
-url: https://github.com/simlexx-k/retinavessel-ai/releases/tag/v1.0.0
+url: https://github.com/simlexx-k/retinavessel-ai/releases/tag/v1.0.1
+license: Apache-2.0
 abstract: >-
   A research-only system for robust and computationally efficient retinal
   blood-vessel segmentation under variable fundus image quality. It includes

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/simlexx-k/retinavessel-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/simlexx-k/retinavessel-ai/actions/workflows/ci.yml)
 
-Current frozen research release: [`v1.0.0`](https://github.com/simlexx-k/retinavessel-ai/releases/tag/v1.0.0). See the [release notes](docs/releases/v1.0.0.md) and [model card](docs/model_card_v1.0.0.md).
+Current licensed research release: [`v1.0.1`](https://github.com/simlexx-k/retinavessel-ai/releases/tag/v1.0.1). See the [release notes](docs/releases/v1.0.1.md) and [model card](docs/model_card_v1.0.1.md). The model and research evidence are unchanged from the frozen `v1.0.0` release.
 
 **Research title:** Robust and Computationally Efficient Retinal Blood Vessel Segmentation Using Deep Learning Under Variable Fundus Image Quality
 
@@ -180,7 +180,21 @@ python provenance/verify.py --artifacts-dir PATH/TO/DOWNLOADS --require-artifact
 6. The training script selects the best checkpoint by **validation Dice only**; do not tune on the official test.
 7. Use the research prototype for investigation only, **not for individual diagnosis, treatment selection, triage, or patient-facing claims**.
 
-## Source publication and licence
+## Licences and source publications
+
+RetinaVessel AI uses an asset-specific licensing model:
+
+- original software and released RetinaVessel AI model weights are licensed
+  under the [Apache License 2.0](LICENSE);
+- original documentation, research reports, figures, tables and provenance
+  materials are licensed under [CC BY 4.0](LICENSE-DOCUMENTATION); and
+- datasets, dependency code and other third-party material remain under their
+  respective owners' terms and are not relicensed by this project.
+
+See [NOTICE](NOTICE) for the exact scope, exclusions, attribution boundary and
+non-clinical model notice. The research-only safety statement describes the
+model's validation and intended-use boundary; it is not an additional
+field-of-use restriction on the Apache License 2.0.
 
 Jin K, Huang X, Zhou J et al. (2022). *FIVES: A Fundus Image Dataset for Artificial Intelligence based Vessel Segmentation*. Scientific Data 9, 475. https://doi.org/10.1038/s41597-022-01564-3
 

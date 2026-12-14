@@ -1,0 +1,45 @@
+RetinaVessel AI
+Copyright 2026 Simon Kiptoo Kosgei
+
+LICENCE SCOPE
+
+Except where stated otherwise:
+
+- The software source code, configuration files, scripts, tests, container
+  definitions, notebook code cells, and RetinaVessel AI model weights
+  distributed by this project are licensed under the Apache License, Version
+  2.0, in LICENSE.
+- Original documentation, research reports, tables, figures, notebook
+  narrative and outputs, and provenance records are licensed under the
+  Creative Commons Attribution 4.0 International Public License in
+  LICENSE-DOCUMENTATION.
+
+These grants apply only to rights held by the project copyright owner and
+contributors. They do not grant rights in third-party material.
+
+THIRD-PARTY MATERIAL
+
+FIVES, HRF, and CHASE_DB1 images, annotations, metadata, and other dataset
+materials remain subject to their respective providers' terms. Raw dataset
+materials are not distributed by this repository or its release assets. Links,
+attribution, and recorded access terms are maintained in README.md and
+docs/data_register.md. Any third-party excerpts or images are excluded from
+the project licence grant unless expressly identified otherwise.
+
+Runtime and development dependencies retain their own licences. Their presence
+does not change the licence of the dependency itself or expand this project's
+grant to third-party code.
+
+MODEL AND CLINICAL-USE NOTICE
+
+The released model is a research and educational prototype. It has not been
+validated, certified, or authorized as a medical device and must not be relied
+upon for diagnosis, treatment, triage, screening decisions, autonomous
+clinical measurements, or patient-facing use. This intended-use statement is
+a safety notice, not an additional restriction on the Apache License 2.0.
+
+RELEASE HISTORY
+
+The v1.0.0 tag and its release artifacts predated the project licence grant
+and retain the terms recorded in that release's notes. Version v1.0.1 is the
+first release to distribute the project under the licences described above.

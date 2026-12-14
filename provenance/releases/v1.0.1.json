@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "release": "v1.0.1",
+  "release_date": "2026-12-14",
+  "source_tag": "v1.0.1",
+  "research_only": true,
+  "raw_datasets_included": false,
+  "private_coursework_included": false,
+  "licensing": {
+    "software_and_model": "Apache-2.0",
+    "original_documentation_and_evidence": "CC-BY-4.0",
+    "third_party_material_relicensed": false,
+    "first_licensed_release": true
+  },
+  "application_model": {
+    "model_id": "lite_robust_seed42_candidate",
+    "filename": "lite_robust_seed42_candidate-b48e12f1e17c.pt",
+    "bytes": 1000575,
+    "sha256": "b48e12f1e17c7434f14b2adf51b2aac976b7a07b007049d7463eac34fa567395",
+    "architecture": "lite_unet",
+    "parameters": 236156,
+    "seed": 42,
+    "configuration_selected_across_seeds": true,
+    "individual_seed_selected": false,
+    "changed_since_v1.0.0": false
+  },
+  "evidence": {
+    "development_seeds": [7, 42, 123],
+    "official_fives_test_images_per_seed": 200,
+    "official_fives_test_records": 1800,
+    "external_datasets": ["hrf", "chase_db1"],
+    "external_validation_records": 657,
+    "application_acceptance": "provenance/application/stack_acceptance.json",
+    "qualitative_selection": "provenance/qualitative_examples/selection_manifest.json"
+  },
+  "license_assets": [
+    "LICENSE",
+    "LICENSE-DOCUMENTATION",
+    "NOTICE"
+  ],
+  "planned_assets": [
+    "lite_robust_seed42_candidate-b48e12f1e17c.pt",
+    "lite_robust_seed42_candidate-b48e12f1e17c.json",
+    "retinavessel-ai-v1.0.1-evidence.zip",
+    "LICENSE",
+    "LICENSE-DOCUMENTATION",
+    "NOTICE",
+    "SHA256SUMS.txt"
+  ],
+  "excluded": [
+    "raw FIVES, HRF and CHASE_DB1 datasets",
+    "Kaggle checkpoint/result archives already identified in provenance/manifest.json",
+    "local university templates and populated coursework drafts",
+    "local inference outputs"
+  ]
+}

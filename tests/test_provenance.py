@@ -9,6 +9,35 @@ ROOT = Path(__file__).resolve().parents[1]
 PROVENANCE = ROOT / "provenance"
 
 
+def test_v1_0_1_declares_licensing_without_changing_model():
+    previous = json.loads((PROVENANCE / "releases" / "v1.0.0.json").read_text())
+    current = json.loads((PROVENANCE / "releases" / "v1.0.1.json").read_text())
+
+    assert current["licensing"] == {
+        "software_and_model": "Apache-2.0",
+        "original_documentation_and_evidence": "CC-BY-4.0",
+        "third_party_material_relicensed": False,
+        "first_licensed_release": True,
+    }
+    assert current["application_model"]["sha256"] == previous["application_model"]["sha256"]
+    assert current["application_model"]["bytes"] == previous["application_model"]["bytes"]
+    assert current["application_model"]["changed_since_v1.0.0"] is False
+    assert set(current["license_assets"]) == {
+        "LICENSE",
+        "LICENSE-DOCUMENTATION",
+        "NOTICE",
+    }
+    assert set(current["planned_assets"]) == {
+        "lite_robust_seed42_candidate-b48e12f1e17c.pt",
+        "lite_robust_seed42_candidate-b48e12f1e17c.json",
+        "retinavessel-ai-v1.0.1-evidence.zip",
+        "LICENSE",
+        "LICENSE-DOCUMENTATION",
+        "NOTICE",
+        "SHA256SUMS.txt",
+    }
+
+
 def test_predeclared_official_test_is_recorded_as_completed_once():
     manifest = json.loads((PROVENANCE / "manifest.json").read_text())
 
