@@ -1,5 +1,7 @@
 # RetinaVessel AI
 
+[![CI](https://github.com/simlexx-k/retinavessel-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/simlexx-k/retinavessel-ai/actions/workflows/ci.yml)
+
 **Research title:** Robust and Computationally Efficient Retinal Blood Vessel Segmentation Using Deep Learning Under Variable Fundus Image Quality
 
 A reproducible, **research-only** BSc Data Science project starter. It performs binary retinal-vessel segmentation on fundus photography, using publicly released images with expert vessel masks. It is **not a diagnostic or medical device**.
@@ -94,7 +96,7 @@ If automatic RAR extraction fails, use 7-Zip to unpack the manually downloaded o
 Tests (no medical dataset needed):
 
 ```bash
-PYTHONPATH=src:backend pytest -q
+python -m pytest -q
 ```
 
 The executed, commit-pinned
