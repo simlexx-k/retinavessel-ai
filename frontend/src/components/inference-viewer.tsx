@@ -3,23 +3,28 @@
 
 import {
   Columns2,
-  Download,
-  Eye,
   ImageIcon,
   Maximize2,
   RotateCcw,
   ScanLine,
+  Trash2,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { ReactCompareSlider, ReactCompareSliderHandle, ReactCompareSliderImage } from "react-compare-slider";
-import { Tabs, Tooltip } from "radix-ui";
+import {
+  ReactCompareSlider,
+  ReactCompareSliderHandle,
+  ReactCompareSliderImage,
+} from "react-compare-slider";
 import { useState } from "react";
 
-import { RetinaMark } from "@/components/retina-mark";
 import type { OutputMode } from "@/components/analysis-controls";
-import type { InferenceMetadata, ModelMetadata } from "@/lib/types";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 type ViewerMode = "compare" | "source" | "result";
 
@@ -28,64 +33,97 @@ type InferenceViewerProps = {
   resultUrl: string | null;
   sourceName: string | null;
   resultMode: OutputMode | null;
-  metadata: InferenceMetadata | null;
-  model: ModelMetadata | null;
   running: boolean;
+  onClear: () => void;
 };
 
 export function InferenceViewer(props: InferenceViewerProps) {
   const [view, setView] = useState<ViewerMode>(props.resultUrl ? "compare" : "source");
   const [zoom, setZoom] = useState(1);
-
   const resultLabel = props.resultMode === "mask" ? "Binary mask" : "Vessel overlay";
-  const downloadName = `${stripExtension(props.sourceName || "retina")}_${props.resultMode || "segmentation"}.png`;
 
   return (
-    <section className="viewer-shell" aria-label="Image inspection workspace">
-      <div className="viewer-toolbar">
-        <div className="viewer-title">
-          <p className="overline">Inspection viewport</p>
-          <h2>{props.sourceName || "No study loaded"}</h2>
+    <section className="flex h-full min-h-[36rem] flex-col overflow-hidden bg-card" aria-label="Image inspection workspace">
+      <div className="flex flex-col gap-3 border-b px-3 py-3 sm:px-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h2 className="truncate text-sm font-semibold">{props.sourceName || "Inspection viewport"}</h2>
+            {props.sourceUrl && <Badge variant="secondary">Local source</Badge>}
+          </div>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {props.sourceUrl ? "Aligned native-resolution image review" : "Load a fundus image to begin"}
+          </p>
         </div>
-        <Tabs.Root value={view} onValueChange={(value) => setView(value as ViewerMode)}>
-          <Tabs.List className="viewer-tabs" aria-label="Viewport display">
-            <Tabs.Trigger value="source"><ImageIcon size={14} /> Original</Tabs.Trigger>
-            <Tabs.Trigger value="compare" disabled={!props.resultUrl}><Columns2 size={14} /> Compare</Tabs.Trigger>
-            <Tabs.Trigger value="result" disabled={!props.resultUrl}><Eye size={14} /> Result</Tabs.Trigger>
-          </Tabs.List>
-        </Tabs.Root>
-        <div className="viewer-tools" aria-label="Viewport controls">
-          <ToolButton label="Zoom out" disabled={zoom <= 0.75} onClick={() => setZoom((value) => Math.max(0.75, value - 0.25))}><ZoomOut size={16} /></ToolButton>
-          <span className="zoom-value">{Math.round(zoom * 100)}%</span>
-          <ToolButton label="Zoom in" disabled={zoom >= 2} onClick={() => setZoom((value) => Math.min(2, value + 0.25))}><ZoomIn size={16} /></ToolButton>
-          <ToolButton label="Fit image" onClick={() => setZoom(1)}><Maximize2 size={16} /></ToolButton>
-          <ToolButton label="Reset viewport" onClick={() => { setZoom(1); setView(props.resultUrl ? "compare" : "source"); }}><RotateCcw size={16} /></ToolButton>
+
+        <div className="flex items-center justify-between gap-2">
+          <Tabs onValueChange={(value) => setView(value as ViewerMode)} value={view}>
+            <TabsList aria-label="Viewport display" className="h-9">
+              <TabsTrigger value="source"><ImageIcon aria-hidden="true" /> Original</TabsTrigger>
+              <TabsTrigger disabled={!props.resultUrl} value="compare"><Columns2 aria-hidden="true" /> Compare</TabsTrigger>
+              <TabsTrigger disabled={!props.resultUrl} value="result"><ScanLine aria-hidden="true" /> Result</TabsTrigger>
+            </TabsList>
+          </Tabs>
+
+          <div className="hidden items-center gap-0.5 border-l pl-2 sm:flex" aria-label="Viewport controls">
+            <ToolButton
+              disabled={zoom <= 0.75}
+              label="Zoom out"
+              onClick={() => setZoom((value) => Math.max(0.75, value - 0.25))}
+            ><ZoomOut /></ToolButton>
+            <span className="w-10 text-center font-mono text-[0.68rem] tabular-nums text-muted-foreground">
+              {Math.round(zoom * 100)}%
+            </span>
+            <ToolButton
+              disabled={zoom >= 2}
+              label="Zoom in"
+              onClick={() => setZoom((value) => Math.min(2, value + 0.25))}
+            ><ZoomIn /></ToolButton>
+            <ToolButton label="Fit image" onClick={() => setZoom(1)}><Maximize2 /></ToolButton>
+            <ToolButton
+              label="Reset viewport"
+              onClick={() => {
+                setZoom(1);
+                setView(props.resultUrl ? "compare" : "source");
+              }}
+            ><RotateCcw /></ToolButton>
+            {props.sourceUrl && (
+              <ToolButton label="Remove image" onClick={props.onClear}><Trash2 /></ToolButton>
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="viewport-frame">
-        <div className="viewport-corner top-left" aria-hidden="true" />
-        <div className="viewport-corner top-right" aria-hidden="true" />
-        <div className="viewport-corner bottom-left" aria-hidden="true" />
-        <div className="viewport-corner bottom-right" aria-hidden="true" />
-
+      <div className="viewer-canvas relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
         {!props.sourceUrl ? (
           <EmptyViewport />
         ) : (
           <motion.div
-            className="viewport-content"
             animate={{ scale: zoom }}
+            className="flex h-[calc(100%-3rem)] w-[calc(100%-3rem)] items-center justify-center"
             transition={{ type: "spring", stiffness: 260, damping: 28 }}
           >
-            {view === "source" && <img src={props.sourceUrl} alt="Original fundus photograph" />}
-            {view === "result" && props.resultUrl && <img src={props.resultUrl} alt={`${resultLabel} result`} />}
+            {view === "source" && (
+              <img className="h-full w-full object-contain" src={props.sourceUrl} alt="Original fundus photograph" />
+            )}
+            {view === "result" && props.resultUrl && (
+              <img className="h-full w-full object-contain" src={props.resultUrl} alt={`${resultLabel} result`} />
+            )}
             {view === "compare" && props.resultUrl && (
               <ReactCompareSlider
-                className="compare-slider"
-                itemOne={<ReactCompareSliderImage src={props.sourceUrl} alt="Original fundus photograph" />}
-                itemTwo={<ReactCompareSliderImage src={props.resultUrl} alt={`${resultLabel} result`} />}
-                handle={<ReactCompareSliderHandle buttonStyle={{ backdropFilter: "blur(6px)", background: "rgba(8, 21, 27, .82)", border: "1px solid rgba(255,255,255,.35)" }} />}
+                className="h-full w-full"
                 defaultPosition={50}
+                handle={(
+                  <ReactCompareSliderHandle
+                    buttonStyle={{
+                      backdropFilter: "none",
+                      background: "var(--viewer-handle)",
+                      border: "1px solid var(--viewer-handle-border)",
+                      boxShadow: "0 8px 28px rgba(0,0,0,.28)",
+                    }}
+                  />
+                )}
+                itemOne={<ReactCompareSliderImage src={props.sourceUrl} alt="Original fundus photograph" style={{ objectFit: "contain" }} />}
+                itemTwo={<ReactCompareSliderImage src={props.resultUrl} alt={`${resultLabel} result`} style={{ objectFit: "contain" }} />}
               />
             )}
           </motion.div>
@@ -93,33 +131,35 @@ export function InferenceViewer(props: InferenceViewerProps) {
 
         <AnimatePresence>
           {props.running && (
-            <motion.div className="processing-layer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <span className="processing-reticle"><ScanLine size={25} /></span>
-              <strong>Tracing vascular network</strong>
-              <small>Processing overlapping native-resolution tiles</small>
-              <span className="processing-track"><motion.i initial={{ x: "-100%" }} animate={{ x: "260%" }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }} /></span>
+            <motion.div
+              animate={{ opacity: 1 }}
+              className="absolute inset-0 z-20 flex items-center justify-center bg-background/94"
+              exit={{ opacity: 0 }}
+              initial={{ opacity: 0 }}
+            >
+              <div className="w-[min(22rem,calc(100%-3rem))]">
+                <span className="vascular-progress-mark" aria-hidden="true"><ScanLine /></span>
+                <h3 className="mt-5 text-center text-base font-semibold">Tracing the vascular network</h3>
+                <p className="mt-1.5 text-center text-sm text-muted-foreground">
+                  Processing overlapping native-resolution tiles
+                </p>
+                <Progress className="analysis-progress is-indeterminate mt-5" value={null} />
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {props.sourceUrl && view !== "result" && <div className="viewport-label source-label">SOURCE</div>}
-        {props.resultUrl && view !== "source" && <div className="viewport-label result-label">{resultLabel.toUpperCase()}</div>}
+        {props.sourceUrl && view !== "result" && (
+          <Badge className="absolute bottom-4 left-4 bg-black/70 text-white" variant="secondary">Source</Badge>
+        )}
+        {props.resultUrl && view !== "source" && (
+          <Badge className="absolute right-4 bottom-4 bg-vessel text-white">{resultLabel}</Badge>
+        )}
       </div>
 
-      <div className="viewer-statusbar">
-        <div className="status-metrics">
-          <Metric label="Resolution" value={formatResolution(props.metadata)} />
-          <Metric label="Inference" value={formatInference(props.metadata)} />
-          <Metric label="Threshold" value={props.metadata?.threshold?.toFixed(2) ?? "—"} />
-          <Metric label="Model" value={props.metadata?.modelId || props.model?.id || "—"} wide />
-        </div>
-        {props.resultUrl ? (
-          <a className="download-result" href={props.resultUrl} download={downloadName}>
-            <Download size={16} /> Download PNG
-          </a>
-        ) : (
-          <span className="awaiting-result">Awaiting segmentation result</span>
-        )}
+      <div className="flex min-h-10 items-center justify-between gap-3 border-t px-4 text-xs text-muted-foreground">
+        <span>{props.resultUrl ? "Drag the divider to inspect vessel alignment." : "The image remains local until you run segmentation."}</span>
+        <span className="hidden font-mono tabular-nums sm:block">Zoom {Math.round(zoom * 100)}%</span>
       </div>
     </section>
   );
@@ -127,35 +167,32 @@ export function InferenceViewer(props: InferenceViewerProps) {
 
 function EmptyViewport() {
   return (
-    <div className="empty-viewport">
-      <span className="empty-retina"><RetinaMark /></span>
-      <div><strong>Load a fundus photograph</strong><p>The source image and segmentation result will remain aligned here for close inspection.</p></div>
-      <span className="supported-formats">PNG · JPEG · WEBP · TIFF · BMP</span>
+    <div className="flex max-w-sm flex-col items-center px-8 text-center">
+      <div className="empty-vessel-mark" aria-hidden="true"><ScanLine /></div>
+      <h3 className="mt-6 text-base font-semibold">Your image review starts here</h3>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">
+        Load a colour fundus photograph from the setup panel. The source and segmentation result will remain aligned in this viewport.
+      </p>
+      <span className="mt-5 font-mono text-[0.68rem] tracking-wide text-muted-foreground">
+        PNG · JPEG · WEBP · TIFF · BMP
+      </span>
     </div>
   );
 }
 
-function ToolButton({ label, children, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
+function ToolButton({
+  label,
+  children,
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
-    <Tooltip.Root>
-      <Tooltip.Trigger asChild><button className="viewport-tool" type="button" aria-label={label} {...props}>{children}</button></Tooltip.Trigger>
-      <Tooltip.Portal><Tooltip.Content className="tooltip-content" sideOffset={7}>{label}<Tooltip.Arrow className="tooltip-arrow" /></Tooltip.Content></Tooltip.Portal>
-    </Tooltip.Root>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button aria-label={label} size="icon-sm" type="button" variant="ghost" {...props}>
+          {children}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent sideOffset={7}>{label}</TooltipContent>
+    </Tooltip>
   );
-}
-
-function Metric({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) {
-  return <div className={`status-metric ${wide ? "is-wide" : ""}`}><span>{label}</span><strong title={value}>{value}</strong></div>;
-}
-
-function formatResolution(metadata: InferenceMetadata | null): string {
-  return metadata?.width && metadata.height ? `${metadata.width} × ${metadata.height}` : "—";
-}
-
-function formatInference(metadata: InferenceMetadata | null): string {
-  return metadata?.inferenceMs === null || metadata?.inferenceMs === undefined ? "—" : `${(metadata.inferenceMs / 1000).toFixed(2)} s`;
-}
-
-function stripExtension(filename: string): string {
-  return filename.replace(/\.[^.]+$/, "");
 }

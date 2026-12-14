@@ -1,13 +1,17 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { motion } from "motion/react";
-import { Tooltip } from "radix-ui";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { AnalysisControls, type OutputMode } from "@/components/analysis-controls";
 import { InferenceViewer } from "@/components/inference-viewer";
+import { ResultInspector } from "@/components/result-inspector";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@/components/ui/resizable";
 import { WorkspaceHeader } from "@/components/workspace-header";
 import type { HealthResponse, InferenceMetadata, ModelsResponse } from "@/lib/types";
 
@@ -36,6 +40,7 @@ export function SegmentationWorkspace() {
   const [overlayAlpha, setOverlayAlpha] = useState(0.45);
   const [metadata, setMetadata] = useState<InferenceMetadata | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
+  const desktopLayout = useDesktopLayout();
 
   const healthQuery = useQuery({
     queryKey: ["service-health"],
@@ -96,7 +101,7 @@ export function SegmentationWorkspace() {
 
   function submit() {
     if (!file || !effectiveModelId) {
-      setLocalError("Select a fundus image and model first.");
+      setLocalError("Choose a fundus image and registered model before running segmentation.");
       return;
     }
     setLocalError(null);
@@ -106,50 +111,90 @@ export function SegmentationWorkspace() {
     inference.mutate({ file, modelId: effectiveModelId, outputMode, threshold, overlayAlpha });
   }
 
-  return (
-    <Tooltip.Provider delayDuration={350}>
-      <main className="application-shell">
-        <WorkspaceHeader health={healthQuery.data} pending={healthQuery.isPending} />
-        <div className="workspace-body">
-          <motion.div className="controls-column" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35 }}>
-            <AnalysisControls
-              file={file}
-              models={modelsQuery.data}
-              modelId={effectiveModelId}
-              outputMode={outputMode}
-              threshold={threshold}
-              overlayAlpha={overlayAlpha}
-              running={inference.isPending}
-              serviceReady={serviceReady}
-              error={displayedError}
-              onFile={chooseFile}
-              onModel={setModelId}
-              onOutputMode={setOutputMode}
-              onThreshold={setThreshold}
-              onOverlayAlpha={setOverlayAlpha}
-              onSubmit={submit}
-            />
-          </motion.div>
-          <motion.div className="viewer-column" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.05 }}>
-            <InferenceViewer
-              key={`${sourceUrl ?? "empty"}:${resultUrl ?? "none"}`}
-              sourceUrl={sourceUrl}
-              resultUrl={resultUrl}
-              sourceName={file?.name ?? null}
-              resultMode={resultMode}
-              metadata={metadata}
-              model={selectedModel}
-              running={inference.isPending}
-            />
-          </motion.div>
-        </div>
-        <footer className="application-footer">
-          <span>RetinaVessel AI · reproducible vessel segmentation prototype</span>
-          <span>Outputs require expert interpretation and independent validation.</span>
-        </footer>
-      </main>
-    </Tooltip.Provider>
+  const controls = (
+    <AnalysisControls
+      error={displayedError}
+      file={file}
+      modelId={effectiveModelId}
+      models={modelsQuery.data}
+      onFile={chooseFile}
+      onModel={setModelId}
+      onOutputMode={setOutputMode}
+      onOverlayAlpha={setOverlayAlpha}
+      onSubmit={submit}
+      onThreshold={setThreshold}
+      outputMode={outputMode}
+      overlayAlpha={overlayAlpha}
+      running={inference.isPending}
+      serviceReady={serviceReady}
+      threshold={threshold}
+    />
   );
+  const viewer = (
+    <InferenceViewer
+      key={`${sourceUrl ?? "empty"}:${resultUrl ?? "none"}`}
+      onClear={() => chooseFile(null)}
+      resultMode={resultMode}
+      resultUrl={resultUrl}
+      running={inference.isPending}
+      sourceName={file?.name ?? null}
+      sourceUrl={sourceUrl}
+    />
+  );
+  const inspector = (
+    <ResultInspector
+      metadata={metadata}
+      model={selectedModel}
+      resultMode={resultMode}
+      resultUrl={resultUrl}
+      running={inference.isPending}
+      sourceName={file?.name ?? null}
+    />
+  );
+
+  return (
+    <main className="flex min-h-svh flex-col bg-background">
+      <WorkspaceHeader health={healthQuery.data} pending={healthQuery.isPending} />
+
+      <div className="min-h-0 flex-1">
+        {desktopLayout ? (
+          <ResizablePanelGroup className="h-[calc(100svh-6rem)]" orientation="horizontal">
+            <ResizablePanel defaultSize={24} maxSize={31} minSize={21}>{controls}</ResizablePanel>
+            <ResizableHandle className="bg-border/80" withHandle />
+            <ResizablePanel defaultSize={56} minSize={40}>{viewer}</ResizablePanel>
+            <ResizableHandle className="bg-border/80" withHandle />
+            <ResizablePanel defaultSize={20} maxSize={27} minSize={18}>{inspector}</ResizablePanel>
+          </ResizablePanelGroup>
+        ) : (
+          <div className="grid min-h-0 bg-background">
+            <div className="border-b">{controls}</div>
+            <div className="min-h-[38rem] border-b">{viewer}</div>
+            <div className="min-h-[34rem]">{inspector}</div>
+          </div>
+        )}
+      </div>
+
+      <footer className="flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t bg-card px-4 py-1.5 text-[0.68rem] text-muted-foreground">
+        <span>RetinaVessel AI · reproducible vessel-segmentation research prototype</span>
+        <span>Outputs require expert interpretation and independent validation.</span>
+      </footer>
+    </main>
+  );
+}
+
+function useDesktopLayout(): boolean {
+  const [desktop, setDesktop] = useState(true);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const media = window.matchMedia("(min-width: 1180px)");
+    const update = () => setDesktop(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  return desktop;
 }
 
 async function fetchJson<T>(path: string): Promise<T> {

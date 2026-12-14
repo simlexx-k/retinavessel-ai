@@ -1,0 +1,19 @@
+HTTP/1.1 100 Continue
+
+HTTP/1.1 200 OK
+date: Sun, 15 Nov 2026 21:27:22 GMT
+server: uvicorn
+cache-control: no-store
+content-disposition: inline; filename="74_A_overlay.png"
+x-image-height: 2048
+x-image-width: 2048
+x-inference-ms: 17023.625
+x-model-id: lite_robust_seed42_candidate
+x-research-only: true
+x-threshold: 0.500000
+content-length: 2220920
+content-type: image/png
+vary: Origin
+x-process-time-ms: 18510.507
+x-request-id: 13176c602b284a5ea1030a071e4f5f73
+

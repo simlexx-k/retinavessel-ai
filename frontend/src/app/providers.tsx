@@ -2,9 +2,11 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
-import { ThemeProvider, useTheme } from "next-themes";
+import { ThemeProvider } from "next-themes";
 import { useState } from "react";
-import { Toaster } from "sonner";
+
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -24,21 +26,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider attribute="data-theme" defaultTheme="dark" enableSystem disableTransitionOnChange>
       <QueryClientProvider client={queryClient}>
-        <MotionConfig reducedMotion="user">{children}</MotionConfig>
-        <WorkspaceToaster />
+        <TooltipProvider delayDuration={350}>
+          <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        </TooltipProvider>
+        <Toaster position="bottom-right" richColors />
       </QueryClientProvider>
     </ThemeProvider>
-  );
-}
-
-function WorkspaceToaster() {
-  const { resolvedTheme } = useTheme();
-  return (
-    <Toaster
-      position="bottom-right"
-      richColors
-      theme={resolvedTheme === "light" ? "light" : "dark"}
-      toastOptions={{ className: "workspace-toast" }}
-    />
   );
 }

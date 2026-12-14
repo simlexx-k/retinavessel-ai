@@ -16,7 +16,7 @@ describe("ThemeSwitch", () => {
 
     const trigger = screen.getByRole("button", { name: /color theme: dark/i });
     fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Light" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: /^Light/ }));
 
     await waitFor(() => {
       expect(document.documentElement).toHaveAttribute("data-theme", "light");

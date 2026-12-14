@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SegmentationWorkspace } from "./segmentation-workspace";
+import { TooltipProvider } from "./ui/tooltip";
 
 const health = {
   status: "ready",
@@ -67,12 +68,14 @@ describe("SegmentationWorkspace", () => {
     });
     const { container } = render(
       <QueryClientProvider client={queryClient}>
-        <SegmentationWorkspace />
+        <TooltipProvider>
+          <SegmentationWorkspace />
+        </TooltipProvider>
       </QueryClientProvider>,
     );
 
     expect(await screen.findByText("Inference ready", {}, { timeout: 5_000 })).toBeInTheDocument();
-    expect(screen.getByText("0.8452")).toBeInTheDocument();
+    expect(screen.getAllByText("0.8452").length).toBeGreaterThan(0);
 
     const input = container.querySelector<HTMLInputElement>('input[type="file"]');
     expect(input).not.toBeNull();
