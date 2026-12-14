@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "executed_at": "2026-12-14T05:15:45.059167+00:00",
+  "frontend_url": "http://127.0.0.1:3000",
+  "health": {
+    "status": "ready",
+    "model_count": 1,
+    "default_model": "lite_robust_seed42_candidate",
+    "device": "cpu",
+    "research_only": true
+  },
+  "model_id": "lite_robust_seed42_candidate",
+  "checkpoint_sha256": "b48e12f1e17c7434f14b2adf51b2aac976b7a07b007049d7463eac34fa567395",
+  "architecture": "lite_unet",
+  "parameters": 236156,
+  "output_mode": "overlay",
+  "image": "data/fives/FIVES A Fundus Image Dataset for AI-based Vessel Segmentation/test/Original/106_G.png",
+  "image_sha256": "7f0fd9247f3f135e8603e45dd091aff84ece6c8ec8b6dd51ac69df4a5007d6e5",
+  "result": "outputs/stack_smoke_overlay.png",
+  "result_sha256": "1669585e3f218d5a67da5f23c8a64fce796128b638176b847518a93d693d5604",
+  "result_bytes": 2214795,
+  "dimensions": {
+    "width": 2048,
+    "height": 2048
+  },
+  "inference_ms": 34559.121,
+  "threshold": 0.5
+}

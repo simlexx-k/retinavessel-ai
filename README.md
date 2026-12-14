@@ -78,6 +78,17 @@ and TypeScript interface. Its server-side route handlers proxy browser uploads
 to FastAPI, keeping the internal API URL and optional API key out of client
 JavaScript. Run both modules from the root `compose.yaml`.
 
+```bash
+docker compose up -d --build
+python scripts/smoke_test_stack.py \
+  --image "data/fives/FIVES A Fundus Image Dataset for AI-based Vessel Segmentation/test/Original/106_G.png"
+```
+
+The smoke test waits for the stack, loads the model registry through the
+frontend proxy, performs real native-resolution inference, validates the PNG
+dimensions and research-only response metadata, and saves the returned image
+under `outputs/`.
+
 If automatic RAR extraction fails, use 7-Zip to unpack the manually downloaded official archive, then pass the directory containing `train/Original`, `train/Ground Truth`, `test/Original`, and `test/Ground Truth` via `--data`.
 
 Tests (no medical dataset needed):
@@ -147,6 +158,7 @@ python provenance/verify.py --artifacts-dir PATH/TO/DOWNLOADS --require-artifact
   runner with dataset-content verification and paired-eye CHASE bootstrapping.
 - Model output with overlay visualization and JSON/CSV experiment records.
 - Separate multi-model FastAPI inference backend with bounded image uploads.
+- Hardened two-service Docker Compose stack and end-to-end inference smoke test.
 
 ### Not completed yet (planned research phases)
 
